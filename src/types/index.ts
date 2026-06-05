@@ -375,6 +375,8 @@ export interface GameState {
   questJournal: QuestJournalEntry[]
   dailyQuests: DailyQuest[]
   questNotifications: QuestNotification[]
+  // 成就/称号
+  achievementState: AchievementState
 }
 
 export interface GameLogEntry {
@@ -482,4 +484,67 @@ export interface ShopState {
   discountLevel: number       // 折扣等级 0-5（每20声望一级，每级3%折扣）
   dailyDeals: ShopDeal[]      // 每日特价
   lastRefreshDay: number      // 上次刷新天数
+}
+
+// ---- 成就/称号系统 ----
+export type AchievementCategory = '经营' | '社交' | '探索' | '挑战' | '隐藏'
+export type AchievementRarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary'
+
+export interface Achievement {
+  id: string
+  title: string               // 成就标题
+  description: string         // 成就描述
+  flavorText: string          // 风味文字
+  category: AchievementCategory
+  rarity: AchievementRarity
+  icon: string                // emoji图标
+  condition: string           // 达成条件描述
+  checkFn: (state: any) => boolean  // 检查是否达成
+  reward: AchievementReward   // 奖励
+  titleId: string              // 对应称号ID
+  hidden: boolean              // 是否隐藏（未达成时不显示）
+  sortOrder: number           // 排序权重
+}
+
+export interface AchievementReward {
+  gold?: number               // 铜钱奖励
+  fame?: number                // 声望奖励
+  stamina?: number             // 体力奖励
+  itemId?: string              // 物品奖励
+  itemQuantity?: number
+  titleId?: string             // 解锁称号
+}
+
+export interface Title {
+  id: string
+  name: string                 // 称号名称
+  description: string           // 称号描述
+  icon: string                 // emoji图标
+  rarity: AchievementRarity
+  effect?: TitleEffect          // 装备后的特效
+  unlocked: boolean            // 是否已解锁
+  achievementId: string        // 对应的成就ID
+}
+
+export interface TitleEffect {
+  type: 'yield_boost' | 'stamina_boost' | 'fame_boost' | 'gold_boost' | 'affection_boost' | 'none'
+  value: number                // 效果值（百分比或固定值）
+  description: string          // 效果描述
+}
+
+export interface AchievementState {
+  unlockedAchievements: string[]  // 已解锁成就ID列表
+  achievementProgress: Record<string, number>  // 成就进度（部分达成型）
+  currentTitleId: string | null  // 当前装备的称号ID
+  newlyUnlocked: string[]        // 新解锁的成就（用于通知）
+  showNotification: boolean      // 是否显示成就通知
+  notificationQueue: AchievementNotification[]  // 通知队列
+}
+
+export interface AchievementNotification {
+  achievementId: string
+  title: string
+  rarity: AchievementRarity
+  day: number
+  read: boolean
 }

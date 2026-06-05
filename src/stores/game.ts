@@ -6,7 +6,8 @@ import type {
   ChamberVote, ChamberVoter, PriceWar, PriceWarParticipant,
   CargoEvent, HostileAction, SeasonalEvent, MiniGameSession,
   ProcessingState, ShopState, ShopItemEffect,
-  QuestJournalEntry, DailyQuest, QuestNotification
+  QuestJournalEntry, DailyQuest, QuestNotification,
+  AchievementState
 } from '../types'
 import { storyNodes, chapters } from '../data/story'
 import { npcs as initialNPCs } from '../data/npcs'
@@ -21,6 +22,7 @@ import {
   EPIC_QUEST_TEMPLATE, EPIC_QUEST_STAGES,
   getEpicStageDialogue, getEpicStageEffects, getEpicStageRequirement
 } from '../data/epic-quest'
+import { achievements, titles } from '../data/achievements'
 
 export const useGameStore = defineStore('game', () => {
   // ========== 状态 ==========
@@ -123,6 +125,29 @@ export const useGameStore = defineStore('game', () => {
   const questNotifications = ref<QuestNotification[]>([])
   const epicQuestTalkedNPCs = ref<string[]>([]) // 史诗任务阶段跟踪
   const epicQuestChamberVoteDone = ref(false)
+
+  // 成就系统
+  const achievementState = ref<AchievementState>({
+    unlockedAchievements: [],
+    achievementProgress: {},
+    currentTitleId: null,
+    newlyUnlocked: [],
+    showNotification: false,
+    notificationQueue: []
+  })
+
+  // 成就追踪状态（用于检查成就条件）
+  const totalHarvestCount = ref(0)           // 累计收获次数
+  const totalSoldValue = ref(0)              // 累计卖出价值
+  const completedQuestCount = ref(0)         // 完成支线任务数
+  const cropsPlanted = ref<Set<string>>(new Set()) // 种植过的作物
+  const noToolHarvestCount = ref(0)          // 无工具收获次数
+  const perfectHarvestCount = ref(0)         // 完美收获次数
+  const giftCount = ref(0)                   // 送礼次数
+  const nightActionCount = ref(0)            // 深夜行动次数
+  const singleSellValue = ref(0)             // 单次卖出最高价值
+  const priceWarCount = ref(0)               // 参与价格战次数
+  const epicQuestCompleted = ref(false)      // 史诗任务是否完成
 
   // ========== 计算属性 ==========
   const currentStoryNode = computed(() => storyNodes[currentNode.value] || null)
@@ -291,6 +316,11 @@ export const useGameStore = defineStore('game', () => {
     land.ready = false
     player.value.stamina -= 10
     addLog(`种下了【${crop.name}】，预计${crop.growthDays}天后成熟。`, 'action')
+    
+    // 成就追踪：种植过的作物
+    cropsPlanted.value.add(cropId)
+    checkAchievements()
+    
     return true
   }
 
@@ -346,6 +376,16 @@ export const useGameStore = defineStore('game', () => {
     })
     checkDailyQuestProgress()
 
+    // 成就追踪：收获
+    totalHarvestCount.value += 1
+    if (land.autoWaterDays === 0 && land.yieldBoost === 0) {
+      noToolHarvestCount.value += 1
+    }
+    if (land.quality >= 90) {
+      perfectHarvestCount.value += 1
+    }
+    checkAchievements()
+
     return true
   }
 
@@ -398,6 +438,13 @@ export const useGameStore = defineStore('game', () => {
       }
     })
     checkDailyQuestProgress()
+
+    // 成就追踪：卖出
+    totalSoldValue.value += total
+    if (total > singleSellValue.value) {
+      singleSellValue.value = total
+    }
+    checkAchievements()
 
     return true
   }
@@ -722,6 +769,140 @@ export const useGameStore = defineStore('game', () => {
     })
   }
 
+  /** 成就检查与解锁 */
+  function checkAchievements() {
+    const state = getAchievementCheckState()
+    
+    achievements.forEach(achievement => {
+      // 如果已经解锁，跳过
+      if (achievementState.value.unlockedAchievements.includes(achievement.id)) return
+      
+      // 检查是否达成
+      try {
+        const achieved = achievement.checkFn(state)
+        if (achieved) {
+          unlockAchievement(achievement.id)
+        }
+      } catch (e) {
+        console.warn(`成就检查失败: ${achievement.id}`, e)
+      }
+    })
+  }
+
+  /** 构建成就检查状态 */
+  function getAchievementCheckState() {
+    return {
+      player: player.value,
+      totalDays: totalDays.value,
+      totalHarvestCount: totalHarvestCount.value,
+      totalSoldValue: totalSoldValue.value,
+      completedQuestCount: completedQuestCount.value,
+      cropsPlanted: cropsPlanted.value,
+      noToolHarvestCount: noToolHarvestCount.value,
+      perfectHarvestCount: perfectHarvestCount.value,
+      giftCount: giftCount.value,
+      nightActionCount: nightActionCount.value,
+      singleSellValue: singleSellValue.value,
+      priceWarCount: priceWarCount.value,
+      epicQuestCompleted: epicQuestCompleted.value,
+      npcs: npcs.value,
+      farmLands: farmLands.value,
+      processingState: processingState.value,
+      shopState: shopState.value,
+      currentChapter: currentChapter.value,
+      questJournal: questJournal.value,
+      dailyQuests: dailyQuests.value,
+      market: market.value
+    }
+  }
+
+  /** 解锁成就 */
+  function unlockAchievement(achievementId: string) {
+    const achievement = achievements.find(a => a.id === achievementId)
+    if (!achievement) return
+    
+    // 添加到已解锁列表
+    achievementState.value.unlockedAchievements.push(achievementId)
+    
+    // 解锁对应称号
+    const title = titles.find(t => t.id === achievement.titleId)
+    if (title) {
+      title.unlocked = true
+    }
+    
+    // 添加通知
+    achievementState.value.notificationQueue.push({
+      achievementId: achievement.id,
+      title: achievement.title,
+      rarity: achievement.rarity,
+      day: totalDays.value,
+      read: false
+    })
+    achievementState.value.showNotification = true
+    
+    // 发放奖励
+    if (achievement.reward) {
+      if (achievement.reward.gold) {
+        player.value.gold += achievement.reward.gold
+      }
+      if (achievement.reward.fame) {
+        player.value.fame += achievement.reward.fame
+      }
+      if (achievement.reward.stamina) {
+        player.value.stamina = Math.min(player.value.maxStamina, player.value.stamina + achievement.reward.stamina)
+      }
+      if (achievement.reward.itemId) {
+        // 添加物品到背包
+        const existItem = player.value.inventory.find(i => i.itemId === achievement.reward.itemId)
+        const qty = achievement.reward.itemQuantity || 1
+        if (existItem) {
+          existItem.quantity += qty
+        } else {
+          // 需要根据 itemId 创建物品
+          addLog(`获得物品【${achievement.reward.itemId}】×${qty}`, 'system')
+        }
+      }
+    }
+    
+    addLog(`🏆 成就解锁：【${achievement.title}】`, 'system')
+  }
+
+  /** 装备称号 */
+  function equipTitle(titleId: string) {
+    const title = titles.find(t => t.id === titleId)
+    if (!title || !title.unlocked) return false
+    
+    achievementState.value.currentTitleId = titleId
+    addLog(`装备称号：【${title.name}】`, 'system')
+    return true
+  }
+
+  /** 取消装备称号 */
+  function unequipTitle() {
+    achievementState.value.currentTitleId = null
+    addLog('取消装备称号', 'system')
+  }
+
+  /** 获取当前装备的称号效果 */
+  function getCurrentTitleEffect() {
+    if (!achievementState.value.currentTitleId) return null
+    const title = titles.find(t => t.id === achievementState.value.currentTitleId)
+    return title?.effect || null
+  }
+
+  /** 读取成就通知 */
+  function markNotificationRead(achievementId: string) {
+    const notif = achievementState.value.notificationQueue.find(n => n.achievementId === achievementId)
+    if (notif) {
+      notif.read = true
+    }
+  }
+
+  /** 清除所有已读通知 */
+  function clearReadNotifications() {
+    achievementState.value.notificationQueue = achievementState.value.notificationQueue.filter(n => !n.read)
+  }
+
   /** 认领每日任务奖励 */
   function claimDailyQuest(questId: string) {
     const dq = dailyQuests.value.find(q => q.id === questId)
@@ -751,6 +932,10 @@ export const useGameStore = defineStore('game', () => {
     entry.progressPercent = 100
     entry.stages.forEach(s => s.done = true)
     addQuestNotification('quest_completed', entry.title, entry.reward)
+    
+    // 成就追踪：完成任务数
+    completedQuestCount.value += 1
+    checkAchievements()
   }
 
   /** 推进史诗任务阶段 */
@@ -825,6 +1010,8 @@ export const useGameStore = defineStore('game', () => {
 
         if (epic.stage >= epic.maxStage) {
           completeQuestJournal('epic_taoyuan_festival')
+          epicQuestCompleted.value = true
+          checkAchievements()
         }
 
         addQuestNotification(
@@ -942,6 +1129,12 @@ export const useGameStore = defineStore('game', () => {
     })
     checkDailyQuestProgress()
 
+    // 成就追踪：深夜行动
+    if (date.value.timeOfDay === '深夜') {
+      nightActionCount.value += 1
+    }
+    checkAchievements()
+
     const dialogues = npc.dailyDialogues
     const d = dialogues[Math.floor(Math.random() * dialogues.length)]
     addLog(`与【${npc.name}】交谈：${d}`, 'action')
@@ -963,6 +1156,10 @@ export const useGameStore = defineStore('game', () => {
 
     npc.affection = Math.min(100, npc.affection + affectionChange)
     addLog(`送给【${npc.name}】${item.name}。${liked ? '对方很喜欢！' : '对方收下了。'}好感度+${affectionChange}`, 'action')
+
+    // 成就追踪：送礼
+    giftCount.value += 1
+    checkAchievements()
 
     // 检查支线触发
     checkSideQuestTrigger(npc)
@@ -1288,6 +1485,8 @@ export const useGameStore = defineStore('game', () => {
     }
 
     const initiator = competitors.value.find(c => c.id === initiatorId)
+    priceWarCount.value += 1
+    checkAchievements()
     addLog(`【价格战】${initiator?.name}发起了${crop.name}价格战！价格将在30天内持续下跌。`, 'business')
   }
 
@@ -1776,6 +1975,28 @@ export const useGameStore = defineStore('game', () => {
     questNotifications.value = []
     epicQuestTalkedNPCs.value = []
     epicQuestChamberVoteDone.value = false
+    
+    // 成就系统初始化
+    achievementState.value = {
+      unlockedAchievements: [],
+      achievementProgress: {},
+      currentTitleId: null,
+      newlyUnlocked: [],
+      showNotification: false,
+      notificationQueue: []
+    }
+    totalHarvestCount.value = 0
+    totalSoldValue.value = 0
+    completedQuestCount.value = 0
+    cropsPlanted.value = new Set()
+    noToolHarvestCount.value = 0
+    perfectHarvestCount.value = 0
+    giftCount.value = 0
+    nightActionCount.value = 0
+    singleSellValue.value = 0
+    priceWarCount.value = 0
+    epicQuestCompleted.value = false
+    
     initDailyQuests()
 
     player.value.inventory.push({
@@ -1815,6 +2036,18 @@ export const useGameStore = defineStore('game', () => {
     shopState: ShopState
     questJournal: QuestJournalEntry[]
     dailyQuests: DailyQuest[]
+    achievementState: AchievementState
+    totalHarvestCount: number
+    totalSoldValue: number
+    completedQuestCount: number
+    cropsPlantedArray: string[]  // Set 需要转数组
+    noToolHarvestCount: number
+    perfectHarvestCount: number
+    giftCount: number
+    nightActionCount: number
+    singleSellValue: number
+    priceWarCount: number
+    epicQuestCompleted: boolean
   }
 
   function getSaveData(): SaveData {
@@ -1844,6 +2077,19 @@ export const useGameStore = defineStore('game', () => {
       shopState: JSON.parse(JSON.stringify(shopState.value)),
       questJournal: JSON.parse(JSON.stringify(questJournal.value)),
       dailyQuests: JSON.parse(JSON.stringify(dailyQuests.value)),
+      // 成就系统
+      achievementState: JSON.parse(JSON.stringify(achievementState.value)),
+      totalHarvestCount: totalHarvestCount.value,
+      totalSoldValue: totalSoldValue.value,
+      completedQuestCount: completedQuestCount.value,
+      cropsPlantedArray: Array.from(cropsPlanted.value),
+      noToolHarvestCount: noToolHarvestCount.value,
+      perfectHarvestCount: perfectHarvestCount.value,
+      giftCount: giftCount.value,
+      nightActionCount: nightActionCount.value,
+      singleSellValue: singleSellValue.value,
+      priceWarCount: priceWarCount.value,
+      epicQuestCompleted: epicQuestCompleted.value,
     }
   }
 
@@ -1904,6 +2150,22 @@ export const useGameStore = defineStore('game', () => {
     if (data.shopState) shopState.value = data.shopState
     if (data.questJournal) questJournal.value = data.questJournal
     if (data.dailyQuests) dailyQuests.value = data.dailyQuests
+    
+    // 成就系统读取（兼容旧存档）
+    if (data.achievementState) {
+      achievementState.value = data.achievementState
+    }
+    if (data.totalHarvestCount !== undefined) totalHarvestCount.value = data.totalHarvestCount
+    if (data.totalSoldValue !== undefined) totalSoldValue.value = data.totalSoldValue
+    if (data.completedQuestCount !== undefined) completedQuestCount.value = data.completedQuestCount
+    if (data.cropsPlantedArray) cropsPlanted.value = new Set(data.cropsPlantedArray)
+    if (data.noToolHarvestCount !== undefined) noToolHarvestCount.value = data.noToolHarvestCount
+    if (data.perfectHarvestCount !== undefined) perfectHarvestCount.value = data.perfectHarvestCount
+    if (data.giftCount !== undefined) giftCount.value = data.giftCount
+    if (data.nightActionCount !== undefined) nightActionCount.value = data.nightActionCount
+    if (data.singleSellValue !== undefined) singleSellValue.value = data.singleSellValue
+    if (data.priceWarCount !== undefined) priceWarCount.value = data.priceWarCount
+    if (data.epicQuestCompleted !== undefined) epicQuestCompleted.value = data.epicQuestCompleted
 
     addLog(`已从槽位 ${slot} 读取存档。`, 'system')
     return true
@@ -1948,6 +2210,19 @@ export const useGameStore = defineStore('game', () => {
     questJournal,
     dailyQuests,
     questNotifications,
+    // 成就系统
+    achievementState,
+    totalHarvestCount,
+    totalSoldValue,
+    completedQuestCount,
+    cropsPlanted,
+    noToolHarvestCount,
+    perfectHarvestCount,
+    giftCount,
+    nightActionCount,
+    singleSellValue,
+    priceWarCount,
+    epicQuestCompleted,
     // computed
     currentStoryNode, seasonName, timeOfDayName, weatherName,
     npcsInVillage, plantedLands, activeChamberVote, activePriceWar,
@@ -1956,6 +2231,9 @@ export const useGameStore = defineStore('game', () => {
     advanceTime, plantCrop, harvestCrop, expandLand, sellItem, buySeed,
     buyShopItem, useShopItem, getAvailableShopItems,
     talkToNPC, giveGift, goToNode, newGame, addLog, applyEffect,
+    // 成就系统函数
+    checkAchievements, unlockAchievement, equipTitle, unequipTitle,
+    getCurrentTitleEffect, markNotificationRead, clearReadNotifications,
     // quests
     claimDailyQuest, advanceEpicQuest, clearQuestNotification,
     // save

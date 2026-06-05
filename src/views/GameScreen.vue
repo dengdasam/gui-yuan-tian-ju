@@ -13,10 +13,11 @@ import SaveDialog from '../components/SaveDialog.vue'
 import MiniGamePanel from '../components/MiniGamePanel.vue'
 import ProcessingPanel from '../components/ProcessingPanel.vue'
 import QuestJournal from '../components/QuestJournal.vue'
+import AchievementPanel from '../components/AchievementPanel.vue'
 
 const store = useGameStore()
 const showSaveDialog = ref(false)
-const activeRightTab = ref<'farm' | 'market' | 'npc' | 'inventory' | 'processing' | 'quest'>('farm')
+const activeRightTab = ref<'farm' | 'market' | 'npc' | 'inventory' | 'processing' | 'quest' | 'achievement'>('farm')
 </script>
 
 <template>
@@ -73,6 +74,16 @@ const activeRightTab = ref<'farm' | 'market' | 'npc' | 'inventory' | 'processing
               {{ store.questNotifications.length }}
             </span>
           </button>
+          <button
+            class="quick-tab achievement-tab"
+            :class="{ active: activeRightTab === 'achievement' }"
+            @click="activeRightTab = 'achievement'"
+          >
+            🏆 成就
+            <span v-if="store.achievementState.notificationQueue.filter(n => !n.read).length > 0" class="achievement-badge">
+              {{ store.achievementState.notificationQueue.filter(n => !n.read).length }}
+            </span>
+          </button>
         </div>
 
         <div class="panel-content">
@@ -82,6 +93,7 @@ const activeRightTab = ref<'farm' | 'market' | 'npc' | 'inventory' | 'processing
           <InventoryPanel v-if="activeRightTab === 'inventory'" />
           <ProcessingPanel v-if="activeRightTab === 'processing'" />
           <QuestJournal v-if="activeRightTab === 'quest'" />
+          <AchievementPanel v-if="activeRightTab === 'achievement'" />
         </div>
       </div>
     </div>
