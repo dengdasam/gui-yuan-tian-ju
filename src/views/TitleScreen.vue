@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useGameStore } from '../stores/game'
+import coverInkJpg from '../assets/cover-ink.jpg'
 
 const router = useRouter()
 const store = useGameStore()
@@ -13,14 +14,10 @@ function startGame() {
 
 <template>
   <div class="title-screen">
-    <!-- 背景装饰 -->
-    <div class="bg-decor">
-      <div class="mountain mountain-1"></div>
-      <div class="mountain mountain-2"></div>
-      <div class="mountain mountain-3"></div>
-      <div class="cloud cloud-1"></div>
-      <div class="cloud cloud-2"></div>
-      <div class="cloud cloud-3"></div>
+    <!-- 封面底图：淡彩水墨田园 -->
+    <div class="cover-layer">
+      <div class="cover-photo" :style="{ backgroundImage: `url(${coverInkJpg})` }"></div>
+      <div class="cover-veil"></div>
     </div>
 
     <!-- 主内容 -->
@@ -58,12 +55,7 @@ function startGame() {
 .title-screen {
   width: 100vw;
   height: 100vh;
-  background: linear-gradient(
-    180deg,
-    var(--bg-primary) 0%,
-    var(--bg-paper) 45%,
-    var(--bg-primary) 100%
-  );
+  background: var(--bg-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,68 +63,55 @@ function startGame() {
   overflow: hidden;
 }
 
-/* 背景山水 */
-.bg-decor {
+/* ========== 封面底图 ========== */
+.cover-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.mountain {
+.cover-photo {
   position: absolute;
-  bottom: 0;
-  width: 0;
-  height: 0;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
-.mountain-1 {
-  left: 10%;
-  border-left: 120px solid transparent;
-  border-right: 100px solid transparent;
-  border-bottom: 200px solid rgba(139, 126, 102, 0.12);
+/* 夜读主题下压暗位图，保证浅色题字可读 */
+:root[data-theme="night"] .cover-photo {
+  filter: brightness(0.42) sepia(0.28) contrast(1.08);
 }
-.mountain-2 {
-  left: 35%;
-  border-left: 150px solid transparent;
-  border-right: 130px solid transparent;
-  border-bottom: 260px solid rgba(139, 126, 102, 0.08);
+:root[data-theme="bamboo"] .cover-photo {
+  filter: hue-rotate(-8deg) saturate(0.88);
 }
-.mountain-3 {
-  right: 15%;
-  border-left: 100px solid transparent;
-  border-right: 140px solid transparent;
-  border-bottom: 180px solid rgba(139, 126, 102, 0.1);
+:root[data-theme="suji"] .cover-photo {
+  filter: sepia(0.12) saturate(0.94);
 }
-.cloud {
+/* 纸雾让标题文字更清晰 */
+.cover-veil {
   position: absolute;
-  width: 80px;
-  height: 30px;
-  background: rgba(255,255,255,0.6);
-  border-radius: 50px;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 46% 52% at 50% 48%,
+    var(--bg-paper) 0%,
+    color-mix(in srgb, var(--bg-paper) 78%, transparent) 52%,
+    transparent 100%
+  );
+  opacity: 0.84;
 }
-.cloud::after {
-  content: '';
-  position: absolute;
-  width: 50px;
-  height: 25px;
-  background: rgba(255,255,255,0.5);
-  border-radius: 50px;
-  top: -10px;
-  left: 15px;
-}
-.cloud-1 { top: 15%; left: 20%; animation: floatCloud 8s ease-in-out infinite; }
-.cloud-2 { top: 25%; right: 25%; animation: floatCloud 10s ease-in-out infinite 2s; }
-.cloud-3 { top: 10%; left: 50%; animation: floatCloud 12s ease-in-out infinite 5s; }
-
-@keyframes floatCloud {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(30px); }
+:root[data-theme="night"] .cover-veil {
+  opacity: 0.78;
 }
 
-/* 标题 */
+/* ========== 标题 ========== */
 .title-content {
   position: relative;
   z-index: 10;
   text-align: center;
   animation: slideUp 1.2s ease forwards;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .title-decoration {
@@ -198,5 +177,9 @@ function startGame() {
   font-size: 13px;
   color: var(--text-light);
   letter-spacing: 4px;
+}
+
+@media (max-width: 860px) {
+  .game-title { font-size: 52px; }
 }
 </style>
