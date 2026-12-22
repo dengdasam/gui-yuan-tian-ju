@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useGameStore } from '../stores/game'
-import { useProcessing } from '../composables/useProcessing'
+import { useProcessing, getItemDisplayName, getProducerRecipe } from '../composables/useProcessing'
 import { showToast } from '../composables/useSettings'
 
 const store = useGameStore()
-const { availableRecipes, hasIngredients, hasStamina, canStart, getFreeSlot } = useProcessing()
+const { availableRecipes, lockedRecipes, hasIngredients, hasStamina, canStart, getFreeSlot, countOf } = useProcessing()
 const selectedRecipe = ref<string | null>(null)
+const showLocked = ref(false)
+
+/** 该配方是否是两段加工链的第二步（原料是另一种成品） */
+function isChainStep(recipeId: string): boolean {
+  const r = availableRecipes.value.find(x => x.id === recipeId)
+  return !!r && !!getProducerRecipe(r.inputItemId)
+}
 
 function startProcess(recipeId: string) {
   const slotId = getFreeSlot()
@@ -136,8 +143,12 @@ function upgradeCost(): number {
         <div class="recipe-meta">
           <span class="meta-item">
             <Icon name="box" /> <Icon :name="recipe.outputIcon" />×{{ recipe.outputQuantity }}
-            <Icon name="arrow-left" /> {{ recipe.inputQuantity }}原料
+            <Icon name="arrow-left" /> {{ recipe.inputQuantity }}份{{ getItemDisplayName(recipe.inputItemId) }}
           </span>
+          <span class="meta-item" :class="{ 'meta-own': hasIngredients(recipe) }">
+            现有 {{ countOf(recipe.inputItemId) }}/{{ recipe.inputQuantity }}
+          </span>
+          <span class="meta-item meta-chain" v-if="isChainStep(recipe.id)">二次加工</span>
           <span class="meta-item">⏱ {{ recipe.processDays }}天</span>
           <span class="meta-item"><Icon name="muscle" /> {{ recipe.staminaCost }}体力</span>
           <span
@@ -148,6 +159,21 @@ function upgradeCost(): number {
             class="meta-item meta-warn"
             v-else-if="!hasStamina(recipe)"
           ><Icon name="alert" /> 体力不足</span>
+        </div>
+      </div>
+
+      <!-- 未解锁配方提示：告诉玩家还差什么 -->
+      <div class="locked-hint" v-if="lockedRecipes.length > 0">
+        <button class="locked-toggle" @click="showLocked = !showLocked">
+          <Icon name="lock" /> 还有 {{ lockedRecipes.length }} 道配方未解锁
+          <span class="locked-caret">{{ showLocked ? '收起' : '查看' }}</span>
+        </button>
+        <div v-if="showLocked" class="locked-list">
+          <div v-for="l in lockedRecipes" :key="l.recipe.id" class="locked-item">
+            <span class="locked-icon"><Icon :name="l.recipe.outputIcon" /></span>
+            <span class="locked-name">{{ l.recipe.name }}</span>
+            <span class="locked-reason">{{ l.reason }}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -332,6 +358,76 @@ function upgradeCost(): number {
 .meta-warn {
   color: #c34043;
   background: var(--bg-paper);
+}
+
+.meta-own {
+  color: var(--green);
+}
+
+.meta-chain {
+  color: var(--gold-dark);
+  background: var(--gold-bg, #fdf6e3);
+}
+
+/* 未解锁配方提示 */
+.locked-hint {
+  margin-top: 8px;
+}
+.locked-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-muted);
+  background: var(--paper);
+  border: 1px dashed var(--border-light);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.locked-toggle:hover {
+  border-color: var(--gold-light);
+  color: var(--gold-dark);
+}
+.locked-caret {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--gold-dark);
+}
+.locked-list {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.locked-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+}
+.locked-icon {
+  flex-shrink: 0;
+  color: var(--ink-muted);
+  opacity: 0.6;
+}
+.locked-name {
+  font-weight: 600;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.locked-reason {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-left: auto;
+  text-align: right;
 }
 
 .no-recipes {

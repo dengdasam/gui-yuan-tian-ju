@@ -4,8 +4,8 @@ export const crops: Crop[] = [
   {
     id: 'wheat',
     name: '小麦',
-    description: '最基础的粮食作物，耐寒耐旱，春种夏收或秋种夏收。',
-    season: ['春', '秋'],
+    description: '最基础的粮食作物，耐寒耐旱，春秋两季可种，冬麦也能扛过霜雪。',
+    season: ['春', '秋', '冬'],
     growthDays: 5,
     buySeedPrice: 10,
     baseSellPrice: 25,

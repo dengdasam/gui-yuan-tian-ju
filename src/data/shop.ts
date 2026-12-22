@@ -9,7 +9,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_wheat_seed',
     name: '小麦种子',
-    description: '春/秋可种，15天成熟，亩产5斤。面食之本。',
+    description: '春/秋/冬可种，5天成熟，亩产约20斤，种子10文。',
     category: '种子',
     basePrice: 20,
     icon: 'grain',
@@ -19,7 +19,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_rice_seed',
     name: '水稻种子',
-    description: '夏/秋可种，20天成熟，亩产6斤。江南主食。',
+    description: '春/夏可种，7天成熟，亩产约25斤，种子15文。',
     category: '种子',
     basePrice: 30,
     icon: 'herb',
@@ -29,7 +29,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_corn_seed',
     name: '玉米种子',
-    description: '春/夏可种，12天成熟，亩产7斤。粗粮之王。',
+    description: '春/夏可种，6天成熟，亩产约18斤，种子12文。',
     category: '种子',
     basePrice: 25,
     icon: 'corn',
@@ -39,7 +39,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_cabbage_seed',
     name: '白菜种子',
-    description: '秋/冬可种，10天成熟，亩产8斤。家常蔬菜。',
+    description: '全季可种，3天成熟，亩产约15斤，种子5文。',
     category: '种子',
     basePrice: 15,
     icon: 'cabbage',
@@ -49,7 +49,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_potato_seed',
     name: '土豆种子',
-    description: '春/秋可种，18天成熟，亩产10斤。耐储存。',
+    description: '春/秋可种，7天成熟，亩产约20斤，种子10文。',
     category: '种子',
     basePrice: 18,
     icon: 'potato',
@@ -59,7 +59,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_tea_seed',
     name: '茶树苗',
-    description: '全年可种，25天成熟，亩产3斤。高档商品。',
+    description: '春可种，10天成熟，亩产约8斤，种子30文。',
     category: '种子',
     basePrice: 50,
     icon: 'leaf',
@@ -69,7 +69,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_ginseng_seed',
     name: '人参种子',
-    description: '全年可种，30天成熟，亩产1斤。名贵药材。',
+    description: '夏/秋可种，15天成熟，亩产约3斤，种子50文。',
     category: '种子',
     basePrice: 80,
     icon: 'sprout',
@@ -77,9 +77,29 @@ export const shopItems: ShopItem[] = [
     maxStock: -1
   },
   {
+    id: 'shop_cotton_seed',
+    name: '棉花种子',
+    description: '春可种，8天成熟，亩产约18斤，种子12文。纺织原料，可纺棉布。',
+    category: '种子',
+    basePrice: 18,
+    icon: 'cotton',
+    stock: -1,
+    maxStock: -1
+  },
+  {
+    id: 'shop_herb_seed',
+    name: '草药种子',
+    description: '春/夏/秋可种，4天成熟，亩产约10斤，种子8文。药铺常年收购。',
+    category: '种子',
+    basePrice: 12,
+    icon: 'sprout',
+    stock: -1,
+    maxStock: -1
+  },
+  {
     id: 'shop_grape_seed',
     name: '葡萄苗',
-    description: '春/夏可种，22天成熟，亩产4斤。可酿酒。',
+    description: '春可种，12天成熟，亩产约12斤，种子40文。',
     category: '种子',
     basePrice: 45,
     icon: 'grape',
@@ -89,7 +109,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_radish_seed',
     name: '萝卜种子',
-    description: '秋/冬可种，4天成熟。生长期短，可做萝卜干。',
+    description: '秋/冬可种，4天成熟，亩产约16斤，种子6文。',
     category: '种子',
     basePrice: 12,
     icon: 'radish',
@@ -99,7 +119,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_soybean_seed',
     name: '大豆种子',
-    description: '春可种，6天成熟。可制豆腐、豆浆、榨油。',
+    description: '春可种，6天成熟，亩产约14斤，种子8文。',
     category: '种子',
     basePrice: 15,
     icon: 'soybean',
@@ -109,7 +129,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_rapeseed_seed',
     name: '油菜籽',
-    description: '秋可种，8天成熟。菜籽可榨清亮菜油。',
+    description: '秋可种，8天成熟，亩产约12斤，种子9文。',
     category: '种子',
     basePrice: 16,
     icon: 'rapeseed',
@@ -119,7 +139,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_peanut_seed',
     name: '花生种',
-    description: '夏可种，6天成熟。可炒食、榨油、做花生酥。',
+    description: '夏可种，6天成熟，亩产约10斤，种子10文。',
     category: '种子',
     basePrice: 18,
     icon: 'peanut',
@@ -129,7 +149,7 @@ export const shopItems: ShopItem[] = [
   {
     id: 'shop_peach_seed',
     name: '桃树苗',
-    description: '夏可种，9天成熟。结出的蜜桃香甜多汁。',
+    description: '夏可种，9天成熟，亩产约8斤，种子30文。',
     category: '种子',
     basePrice: 55,
     icon: 'peach',
@@ -303,10 +323,12 @@ export function getLimitedShopItems(month: number): ShopItem[] {
   return items
 }
 
-/** 根据声望检查解锁 */
+/** 根据声望/田地等级检查解锁（解析 unlockCondition 中的数值阈值） */
 export function isItemUnlocked(item: ShopItem, reputation: number, farmLevel: number): boolean {
   if (!item.unlockCondition) return true
-  if (item.unlockCondition.includes('声望') && reputation < 20) return false
-  if (item.unlockCondition.includes('田地等级') && farmLevel < 2) return false
+  const rep = item.unlockCondition.match(/声望\s*[≥>=]\s*(\d+)/)
+  if (rep && reputation < parseInt(rep[1])) return false
+  const lv = item.unlockCondition.match(/田地等级\s*[≥>=]\s*(\d+)/)
+  if (lv && farmLevel < parseInt(lv[1])) return false
   return true
 }

@@ -5,7 +5,7 @@ import type {
   Competitor, TimeOfDay, Weather, Season,
   ChamberVote, ChamberVoter, PriceWar, PriceWarParticipant,
   CargoEvent, HostileAction, SeasonalEvent, MiniGameSession, MiniGameType,
-  ProcessingState, ShopState,
+  ProcessingState, ProcessingRecipe, ShopState,
   QuestJournalEntry, DailyQuest, QuestNotification,
   AchievementState, PlayerAttributes,
   HomesteadDailyReport
@@ -26,6 +26,10 @@ import { achievements, titles } from '../data/achievements'
 import { skillNodes, defaultAttributes, expForNextLevel, getSkillNode } from '../data/skills'
 import { WEATHER_EFFECTS, WEATHER_POOL, isColdHardy } from '../data/weather'
 import { homesteadItems, getHomesteadItem } from '../data/homestead'
+
+
+/** 田地等级上限（对应配方 minFarmLevel 最高值） */
+const FARM_LEVEL_MAX = 4
 
 export const useGameStore = defineStore('game', () => {
   // ========== 状态 ==========
@@ -83,13 +87,19 @@ export const useGameStore = defineStore('game', () => {
   const npcs = ref<NPC[]>(JSON.parse(JSON.stringify(initialNPCs)))
 
   // 市场
-  /** 加工成品的基准市价（随 updateMarket 波动） */
+  /**
+   * 加工成品的基准市价（随 updateMarket 波动）。
+   * 与配方对齐：单件成品价 ≈ 原料基准总价 × valueMultiplier ÷ 产出数量，
+   * 即把原料加工后总价值按 valueMultiplier 溢价，避免「加工不如直接卖原料」。
+   */
   const PROCESSED_BASE_PRICES: Record<string, number> = {
-    flour: 38, polished_rice: 49, pickled_cabbage: 27, refined_tea: 200, tea_brick: 240,
-    ginseng_slices: 400, herbal_ointment: 44, cotton_cloth: 48, grape_wine: 270, raisins: 68,
-    corn_meal: 40, potato_starch: 55, pickled_radish: 32, tofu: 46, soybean_milk: 22,
-    rapeseed_oil: 70, roasted_peanut: 48, peach_preserve: 130, rice_wine: 105,
-    noodles: 45, osmanthus_wine: 160
+    // 原配方重算
+    flour: 63, polished_rice: 82, pickled_cabbage: 41, refined_tea: 300, tea_brick: 600,
+    ginseng_slices: 133, herbal_ointment: 88, cotton_cloth: 120, grape_wine: 810, raisins: 203,
+    // A 项新增 11 道
+    corn_meal: 75, potato_starch: 74, pickled_radish: 65, tofu: 58, soybean_milk: 36,
+    rapeseed_oil: 185, roasted_peanut: 82, peach_preserve: 300, rice_wine: 168,
+    noodles: 101, osmanthus_wine: 605
   }
 
   function buildMarket(): MarketPrice[] {
@@ -1191,6 +1201,17 @@ export const useGameStore = defineStore('game', () => {
       player.value.attributePoints += 1
       leveled += 1
     }
+    // 田地随修为等级晋升：每升 2 级开一阶（2/4/6 级 → 田地 Lv.2/3/4）
+    const newFarmLevel = Math.min(FARM_LEVEL_MAX, Math.floor(player.value.level / 2) + 1)
+    if (newFarmLevel > player.value.farmLevel) {
+      const from = player.value.farmLevel
+      player.value.farmLevel = newFarmLevel
+      addLog(`田地等级提升至 Lv.${newFarmLevel}！可解锁更高阶的加工配方与农具。`, 'system')
+      if (from < newFarmLevel) {
+        checkRecipeUnlocks()
+        checkAchievements()
+      }
+    }
     if (leveled > 0) {
       player.value.stamina = Math.min(effectiveMaxStamina.value, player.value.stamina + 20)
       addLog(`修为精进，升至 ${player.value.level} 级！获得技能点 +${leveled * 2}、属性点 +${leveled}`, 'system')
@@ -2156,9 +2177,47 @@ export const useGameStore = defineStore('game', () => {
     })
   }
 
+  /**
+   * 配方解锁检查：返回未满足的原因，满足时返回 null。
+   * 支持 "云娘好感 ≥ 30"、"田地等级 ≥ 2"、"声望 ≥ 20" 三种写法。
+   */
+  function getRecipeLockReason(recipe: ProcessingRecipe): string | null {
+    const cond = recipe.unlockCondition
+    if (cond) {
+      const aff = cond.match(/(.+?)好感\s*[≥>=]\s*(\d+)/)
+      if (aff) {
+        const npc = npcs.value.find(n => n.name === aff[1])
+        const need = parseInt(aff[2])
+        if (!npc || npc.affection < need) {
+          return `需${aff[1]}好感 ≥ ${need}（当前 ${npc?.affection ?? 0}）`
+        }
+      }
+      const lv = cond.match(/田地等级\s*[≥>=]\s*(\d+)/)
+      if (lv && player.value.farmLevel < parseInt(lv[1])) return `需田地等级 ≥ ${lv[1]}`
+      const fame = cond.match(/声望\s*[≥>=]\s*(\d+)/)
+      if (fame && player.value.fame < parseInt(fame[1])) return `需声望 ≥ ${fame[1]}`
+    }
+    if (player.value.farmLevel < recipe.minFarmLevel) return `需田地等级 ≥ ${recipe.minFarmLevel}`
+    return null
+  }
+
+  /** 配方是否已解锁（按当前状态即时判断，不等次日） */
+  function isRecipeUnlocked(recipeId: string): boolean {
+    const recipe = processingRecipes.find(r => r.id === recipeId)
+    if (!recipe) return false
+    return getRecipeLockReason(recipe) === null
+  }
+
   function startProcessing(slotId: number, recipeId: string): boolean {
     const recipe = processingRecipes.find(r => r.id === recipeId)
     if (!recipe) return false
+
+    // 检查配方解锁条件（防止跨级/未解锁配方通过非 UI 路径启动）
+    const lock = getRecipeLockReason(recipe)
+    if (lock) {
+      addLog(`配方【${recipe.name}】尚未解锁：${lock}。`, 'action')
+      return false
+    }
 
     // 检查原料
     const invItem = player.value.inventory.find(i => i.itemId === recipe.inputItemId)
@@ -2263,19 +2322,15 @@ export const useGameStore = defineStore('game', () => {
     return true
   }
 
+  /**
+   * 记录新解锁的配方（供日志/存档标记用）。
+   * 真正的可用性由 getRecipeLockReason 按当前状态即时判定，
+   * 这里只负责把「刚满足条件」的配方写进 unlockedRecipes 并记一条日志。
+   */
   function checkRecipeUnlocks() {
     processingRecipes.forEach(recipe => {
       if (processingState.value.unlockedRecipes.includes(recipe.id)) return
-      if (player.value.farmLevel < recipe.minFarmLevel) return
-      if (recipe.unlockCondition) {
-        const match = recipe.unlockCondition.match(/(.+)好感\s*[≥>=]\s*(\d+)/)
-        if (match) {
-          const npcName = match[1]
-          const threshold = parseInt(match[2])
-          const npc = npcs.value.find(n => n.name === npcName)
-          if (!npc || npc.affection < threshold) return
-        }
-      }
+      if (getRecipeLockReason(recipe) !== null) return
       processingState.value.unlockedRecipes.push(recipe.id)
       addLog(`解锁了新的加工配方：【${recipe.name}】！`, 'system')
     })
@@ -2368,6 +2423,12 @@ export const useGameStore = defineStore('game', () => {
     homesteadOwned.value = []
     homesteadLastCollectDay.value = 0
     homesteadLastReport.value = null
+    // 加工坊重置（避免上一局的槽位/解锁记录带入新游戏）
+    processingState.value = {
+      slots: [{ id: 0, status: 'idle', recipeId: null, startDay: 0, progress: 0 }],
+      maxSlots: 1,
+      unlockedRecipes: [],
+    }
     
     initDailyQuests()
 
@@ -2519,6 +2580,12 @@ export const useGameStore = defineStore('game', () => {
     if (player.value.attributePoints === undefined) player.value.attributePoints = 0
     if (!player.value.attributes) player.value.attributes = { ...defaultAttributes }
     if (!player.value.skills) player.value.skills = []
+    // 田地等级按当前修为补齐（旧存档可能停在 1 级）
+    if (player.value.farmLevel === undefined) player.value.farmLevel = 1
+    player.value.farmLevel = Math.max(
+      player.value.farmLevel,
+      Math.min(FARM_LEVEL_MAX, Math.floor(player.value.level / 2) + 1)
+    )
     farmLands.value = data.farmLands
     npcs.value = data.npcs
     market.value = data.market
@@ -2537,6 +2604,12 @@ export const useGameStore = defineStore('game', () => {
     activeSeasonalEvent.value = null
     showSeasonalDialog.value = false
     if (data.processingState) processingState.value = data.processingState
+    // 旧存档兼容：补齐加工状态缺失字段
+    if (!Array.isArray(processingState.value.unlockedRecipes)) processingState.value.unlockedRecipes = []
+    if (!Array.isArray(processingState.value.slots) || processingState.value.slots.length === 0) {
+      processingState.value.slots = [{ id: 0, status: 'idle', recipeId: null, startDay: 0, progress: 0 }]
+    }
+    if (!processingState.value.maxSlots) processingState.value.maxSlots = processingState.value.slots.length
     if (data.shopState) shopState.value = data.shopState
     if (data.questJournal) questJournal.value = data.questJournal
     if (data.dailyQuests) dailyQuests.value = data.dailyQuests
@@ -2654,6 +2727,6 @@ export const useGameStore = defineStore('game', () => {
     // mini-game
     challengeNPC, selectMiniGame, endMiniGame,
     // processing
-    startProcessing, claimProcessed, upgradeProcessingSlot,
+    startProcessing, claimProcessed, upgradeProcessingSlot, isRecipeUnlocked,
   }
 })

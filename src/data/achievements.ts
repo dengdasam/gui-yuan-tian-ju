@@ -3,6 +3,10 @@
 // ============================================
 
 import type { Achievement, Title } from '../types'
+import { crops } from './crops'
+
+/** 作物总数（成就「作物百科」按实际作物表动态取，避免增删作物后失配） */
+const CROP_COUNT = crops.length
 
 // ---- 成就数据库 ----
 export const achievements: Achievement[] = [
@@ -130,13 +134,13 @@ export const achievements: Achievement[] = [
   {
     id: 'all_crops',
     title: '作物百科',
-    description: '种植过所有14种作物',
+    description: `种植过所有${CROP_COUNT}种作物`,
     flavorText: '春华秋实，样样精通。',
     category: '经营',
     rarity: 'rare',
     icon: 'books',
-    condition: '种植过全部14种作物',
-    checkFn: (state: any) => state.cropsPlanted?.size >= 14,
+    condition: `种植过全部${CROP_COUNT}种作物`,
+    checkFn: (state: any) => state.cropsPlanted?.size >= CROP_COUNT,
     reward: { gold: 800, fame: 40, titleId: 'title_all_crops' },
     titleId: 'title_all_crops',
     hidden: false,
