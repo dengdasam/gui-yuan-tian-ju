@@ -7,31 +7,30 @@ import InkSceneArt from './InkSceneArt.vue'
 const store = useGameStore()
 
 interface ScenePreset {
-  elements: string[]
   mood: string
   particle: 'none' | 'petal' | 'leaf' | 'rain' | 'heavy_rain' | 'snow' | 'firefly'
 }
 
 const presets: Record<string, ScenePreset> = {
-  '春-晴': { elements: ['blossom', 'herb', 'butterfly', 'tree', 'blossom'], mood: '春风拂面，桃花盛开', particle: 'petal' },
-  '春-阴': { elements: ['herb', 'cloud', 'sprout', 'tree'], mood: '云影浮动，春雨欲来', particle: 'petal' },
-  '春-小雨': { elements: ['rain', 'sprout', 'herb', 'umbrella'], mood: '细雨润物，生机盎然', particle: 'rain' },
-  '春-大雨': { elements: ['storm', 'rain', 'umbrella', 'wave'], mood: '急雨敲瓦，溪水渐涨', particle: 'heavy_rain' },
+  '春-晴': { mood: '春风拂面，桃花盛开', particle: 'petal' },
+  '春-阴': { mood: '云影浮动，春雨欲来', particle: 'petal' },
+  '春-小雨': { mood: '细雨润物，生机盎然', particle: 'rain' },
+  '春-大雨': { mood: '急雨敲瓦，溪水渐涨', particle: 'heavy_rain' },
 
-  '夏-晴': { elements: ['grain', 'sunflower', 'bird', 'tree', 'sun'], mood: '蝉鸣如织，烈日当空', particle: 'none' },
-  '夏-阴': { elements: ['grain', 'herb', 'tree', 'partly-cloudy'], mood: '闷热的午后，云层厚重', particle: 'none' },
-  '夏-小雨': { elements: ['rain', 'grain', 'frog', 'herb'], mood: '夏雨忽至，稻田欢歌', particle: 'rain' },
-  '夏-大雨': { elements: ['storm', 'rain', 'wave', 'umbrella'], mood: '雷雨倾盆，山色空蒙', particle: 'heavy_rain' },
+  '夏-晴': { mood: '蝉鸣如织，烈日当空', particle: 'none' },
+  '夏-阴': { mood: '闷热的午后，云层厚重', particle: 'none' },
+  '夏-小雨': { mood: '夏雨忽至，稻田欢歌', particle: 'rain' },
+  '夏-大雨': { mood: '雷雨倾盆，山色空蒙', particle: 'heavy_rain' },
 
-  '秋-晴': { elements: ['autumn-leaf', 'grain', 'autumn-leaf', 'pumpkin', 'autumn-leaf'], mood: '金风送爽，硕果累累', particle: 'leaf' },
-  '秋-阴': { elements: ['autumn-leaf', 'grain', 'autumn-leaf', 'wind'], mood: '秋风萧瑟，落叶纷飞', particle: 'leaf' },
-  '秋-小雨': { elements: ['rain', 'autumn-leaf', 'umbrella', 'autumn-leaf'], mood: '秋雨绵绵，添衣御寒', particle: 'rain' },
-  '秋-大雨': { elements: ['storm', 'autumn-leaf', 'rain', 'wave'], mood: '冷雨连朝，禾场暂歇', particle: 'heavy_rain' },
+  '秋-晴': { mood: '金风送爽，硕果累累', particle: 'leaf' },
+  '秋-阴': { mood: '秋风萧瑟，落叶纷飞', particle: 'leaf' },
+  '秋-小雨': { mood: '秋雨绵绵，添衣御寒', particle: 'rain' },
+  '秋-大雨': { mood: '冷雨连朝，禾场暂歇', particle: 'heavy_rain' },
 
-  '冬-晴': { elements: ['snow', 'mountain', 'snowman', 'pine', 'snow'], mood: '白雪皑皑，银装素裹', particle: 'snow' },
-  '冬-阴': { elements: ['pine', 'snow', 'wind', 'mountain'], mood: '朔风凛冽，大雪将至', particle: 'snow' },
-  '冬-小雨': { elements: ['rain', 'pine', 'snow'], mood: '冻雨霏霏，寒气侵衣', particle: 'rain' },
-  '冬-雪': { elements: ['snow', 'snow', 'snowman', 'pine', 'snow', 'snow'], mood: '瑞雪纷飞，兆丰年', particle: 'snow' }
+  '冬-晴': { mood: '白雪皑皑，银装素裹', particle: 'snow' },
+  '冬-阴': { mood: '朔风凛冽，大雪将至', particle: 'snow' },
+  '冬-小雨': { mood: '冻雨霏霏，寒气侵衣', particle: 'rain' },
+  '冬-雪': { mood: '瑞雪纷飞，兆丰年', particle: 'snow' }
 }
 
 const scene = computed<ScenePreset>(() => {
@@ -111,29 +110,8 @@ const weatherEffectText = computed(() => {
         :style="{ left: ((i * 29 + 7) % 96) + '%', top: ((i * 13 + 5) % 45) + '%', animationDelay: ((i % 6) * 0.4) + 's' }"><Icon name="star" :size="12" tone="scene" /></span>
     </div>
 
-    <!-- 飘动云影 -->
-    <div class="clouds">
-      <div class="cloud cloud-1"><Icon name="cloud" :size="44" tone="scene" /></div>
-      <div class="cloud cloud-2"><Icon name="cloud" :size="36" tone="scene" /></div>
-      <div class="cloud cloud-3"><Icon name="partly-cloudy" :size="40" tone="scene" /></div>
-    </div>
-
     <!-- 薄雾 -->
     <div v-if="hasFog" class="mist-layer"></div>
-
-    <!-- 季节元素 -->
-    <div class="scene-elements">
-      <span
-        v-for="(el, i) in scene.elements"
-        :key="i"
-        class="scene-el"
-        :style="{
-          left: (12 + i * 15 + Math.sin(i * 1.5) * 8) + '%',
-          bottom: (18 + Math.cos(i * 0.8) * 10) + '%',
-          animationDelay: (i * 0.3) + 's'
-        }"
-      ><Icon :name="el" tone="scene" :size="20 + ((i * 7 + 3) % 10)" /></span>
-    </div>
 
     <!-- 天气粒子层 -->
     <div class="weather-particles">
@@ -189,20 +167,6 @@ const weatherEffectText = computed(() => {
   50% { opacity: 0.95; }
 }
 
-.clouds { position: absolute; top: 0; left: 0; right: 0; height: 60px; z-index: 2; pointer-events: none; }
-.cloud {
-  position: absolute;
-  opacity: 0.42;
-  animation: drift 26s linear infinite;
-}
-.cloud-1 { top: 4px; left: -10%; animation-duration: 25s; }
-.cloud-2 { top: 18px; left: 30%; animation-duration: 32s; }
-.cloud-3 { top: 6px; left: 60%; animation-duration: 22s; }
-@keyframes drift {
-  from { transform: translateX(-100px); }
-  to { transform: translateX(calc(100vw + 200px)); }
-}
-
 .mist-layer {
   position: absolute;
   inset: 26% 0 22% 0;
@@ -214,19 +178,6 @@ const weatherEffectText = computed(() => {
 @keyframes mist-flow {
   from { transform: translateX(-4%); opacity: 0.5; }
   to { transform: translateX(4%); opacity: 0.9; }
-}
-
-.scene-elements { position: absolute; inset: 0; z-index: 4; opacity: 0.88; }
-.scene-el {
-  position: absolute;
-  animation: float 3s ease-in-out infinite;
-}
-.scene-el .ui-icon {
-  stroke-width: 2;
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
 }
 
 .weather-particles { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
