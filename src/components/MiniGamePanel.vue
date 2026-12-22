@@ -257,7 +257,7 @@ onMounted(() => {
 }
 
 .mini-game-panel {
-  background: linear-gradient(135deg, #fdf8ec 0%, #f5ecdc 50%, #ede0cc 100%);
+  background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-primary) 50%, var(--border-color) 100%);
   border: 3px solid var(--gold-light);
   border-radius: 16px;
   padding: 24px;
@@ -455,7 +455,7 @@ onMounted(() => {
   width: 88%;
   height: 88%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f0ede0 50%, #d4cfc0 100%);
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--bg-primary) 50%, #d4cfc0 100%);
   box-shadow:
     2px 2px 4px rgba(0,0,0,0.2),
     inset 0 1px 2px rgba(255,255,255,0.8);
@@ -492,7 +492,7 @@ onMounted(() => {
   padding: 8px 18px;
   font-family: var(--font-body);
   font-size: 13px;
-  background: linear-gradient(to bottom, #fff, #f0e8d8);
+  background: linear-gradient(to bottom, #fff, var(--bg-elevated));
   border: 1px solid var(--border-color);
   border-radius: 8px;
   color: var(--ink);
@@ -501,7 +501,7 @@ onMounted(() => {
 }
 
 .game-btn:hover:not(:disabled) {
-  background: linear-gradient(to bottom, #fff, #e8dcc0);
+  background: linear-gradient(to bottom, #fff, var(--border-light));
   border-color: var(--gold-light);
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
@@ -514,7 +514,7 @@ onMounted(() => {
 
 .game-btn.primary {
   background: linear-gradient(to bottom, var(--ink), #3a3220);
-  color: #f0e8d8;
+  color: var(--bg-elevated);
   border-color: var(--ink);
 }
 
@@ -523,7 +523,7 @@ onMounted(() => {
 }
 
 .game-btn.danger:hover:not(:disabled) {
-  background: linear-gradient(to bottom, #fff5f5, #fdd);
+  background: linear-gradient(to bottom, var(--bg-paper), #fdd);
   border-color: var(--red);
   color: var(--red);
 }
@@ -532,7 +532,7 @@ onMounted(() => {
 .result-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.5);
+  background: var(--overlay);
   z-index: 3000;
   display: flex;
   align-items: center;
@@ -540,7 +540,7 @@ onMounted(() => {
 }
 
 .result-dialog {
-  background: linear-gradient(135deg, #fdf8ec, #f5ecdc);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-primary));
   border: 2px solid var(--gold-light);
   border-radius: 16px;
   padding: 32px 40px;
@@ -552,11 +552,11 @@ onMounted(() => {
 
 .result-dialog.win {
   border-color: #c8a45c;
-  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  background: linear-gradient(135deg, var(--bg-paper), #fef3c7);
 }
 
 .result-dialog.lose {
-  background: linear-gradient(135deg, #fdf8ec, #f0e8d8);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-elevated));
 }
 
 @keyframes scaleIn {

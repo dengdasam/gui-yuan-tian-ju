@@ -1,24 +1,53 @@
 <script setup lang="ts">
+import { ref, computed } from 'vue'
 import { useGameStore } from '../stores/game'
+import CalendarModal from './CalendarModal.vue'
 
 const store = useGameStore()
-const emit = defineEmits<{ 'open-save': [] }>()
+const emit = defineEmits<{ 'open-save': []; 'open-settings': []; 'request-rest': [] }>()
+const showCalendar = ref(false)
+
+const timeOrder = ['清晨', '上午', '午后', '傍晚', '深夜'] as const
+const timeIndex = computed(() => Math.max(0, timeOrder.indexOf(store.date.timeOfDay)))
+const timePercent = computed(() => Math.round(((4 - timeIndex.value) / 4) * 100))
+const isLateNight = computed(() => store.date.timeOfDay === '深夜')
+const staminaPercent = computed(() =>
+  Math.min(100, Math.round((store.player.stamina / Math.max(1, store.effectiveMaxStamina)) * 100))
+)
+const isStaminaLow = computed(() => staminaPercent.value <= 20)
+
+const seasonIcon = computed(() => ({
+  春: '🌸', 夏: '☀️', 秋: '🍂', 冬: '❄️'
+}[store.date.season]))
+
+const weatherIcon = computed(() => ({
+  晴: '☀️', 阴: '☁️', 小雨: '🌧️', 大雨: '⛈️', 雪: '❄️'
+}[store.date.weather]))
+
+const staminaBarClass = computed(() => {
+  if (staminaPercent.value <= 20) return 'bar-danger stamina-critical'
+  if (staminaPercent.value <= 45) return 'bar-warn'
+  return 'bar-ok'
+})
+const timeBarClass = computed(() => {
+  if (timePercent.value <= 0) return 'bar-danger'
+  if (timePercent.value <= 25) return 'bar-warn'
+  return 'bar-ok'
+})
 </script>
 
 <template>
   <div class="status-bar">
     <div class="status-left">
       <div class="status-item date-display">
-        <span class="season-icon">
-          {{ store.date.season === '春' ? '🌸' : store.date.season === '夏' ? '☀️' : store.date.season === '秋' ? '🍂' : '❄️' }}
-        </span>
-        <span class="date-text">
+        <span class="season-icon">{{ seasonIcon }}</span>
+        <button class="date-button" title="查看时历" @click="showCalendar = true">
           永安{{ store.date.year }}年 {{ store.date.month }}月{{ store.date.day }}日
-        </span>
-        <span class="weather-icon">
-          {{ store.date.weather === '晴' ? '☀️' : store.date.weather === '阴' ? '☁️' : store.date.weather === '小雨' ? '🌧️' : store.date.weather === '大雨' ? '⛈️' : '❄️' }}
-        </span>
+          <span class="calendar-mark">▦</span>
+        </button>
+        <span class="weather-icon">{{ weatherIcon }}</span>
         <span class="weather-text">{{ store.date.weather }}</span>
+        <span class="time-text" :class="{ 'is-late': isLateNight }">{{ store.date.timeOfDay }}</span>
       </div>
     </div>
 
@@ -29,9 +58,18 @@ const emit = defineEmits<{ 'open-save': [] }>()
       </div>
       <div class="status-item">
         <span class="status-icon">⚡</span>
-        <span class="status-value" :class="{ low: store.player.stamina < 20 }">
-          {{ store.player.stamina }}/{{ store.player.maxStamina }}
+        <span class="status-value" :class="{ 'low': isStaminaLow, 'stamina-critical': isStaminaLow }">
+          {{ store.player.stamina }}/{{ store.effectiveMaxStamina }}
         </span>
+        <div class="mini-bar" title="体力">
+          <div class="mini-bar-fill" :class="staminaBarClass" :style="{ width: staminaPercent + '%' }"></div>
+        </div>
+      </div>
+      <div class="status-item time-status" title="今日剩余时段">
+        <span class="status-icon">🕯</span>
+        <div class="mini-bar">
+          <div class="mini-bar-fill" :class="timeBarClass" :style="{ width: timePercent + '%' }"></div>
+        </div>
       </div>
       <div class="status-item">
         <span class="status-icon">⭐</span>
@@ -41,19 +79,18 @@ const emit = defineEmits<{ 'open-save': [] }>()
         <span class="status-icon">💼</span>
         <span class="status-value business">{{ store.player.businessReputation }}</span>
       </div>
-      <div class="status-item">
+      <div class="status-item desktop-only">
         <span class="status-icon">📊</span>
         <span class="status-value share">{{ store.player.marketShare }}%</span>
       </div>
 
-      <button class="btn btn-small btn-save" @click="emit('open-save')">
-        💾
-      </button>
-      <button class="btn btn-small" @click="store.advanceTime()">
-        过一天
-      </button>
+      <button class="btn btn-small icon-btn" title="外观与设置" @click="emit('open-settings')">⚙</button>
+      <button class="btn btn-small btn-save" title="随时保存进度" @click="emit('open-save')">💾</button>
+      <button class="btn btn-small btn-rest" title="歇息并推进一天" @click="emit('request-rest')">歇息 ▸</button>
     </div>
   </div>
+
+  <CalendarModal :open="showCalendar" @close="showCalendar = false" />
 </template>
 
 <style scoped>
@@ -61,51 +98,93 @@ const emit = defineEmits<{ 'open-save': [] }>()
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 20px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
   background: var(--bg-panel);
   border-bottom: 1px solid var(--border-light);
   box-shadow: 0 1px 4px rgba(0,0,0,0.04);
   z-index: 10;
+  gap: 6px 12px;
 }
 
 .status-left, .status-right {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .status-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 14px;
+  gap: 5px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
-.status-icon { font-size: 16px; }
-.season-icon { font-size: 18px; }
+.status-icon { font-size: 15px; }
+.season-icon { font-size: 17px; }
 
-.date-text {
+.date-button {
+  font-family: var(--font-body);
+  font-size: 14px;
   font-weight: 600;
   color: var(--ink);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.date-button:hover {
+  border-color: var(--gold);
+  background: var(--bg-paper);
+}
+.calendar-mark {
+  font-size: 11px;
+  color: var(--gold);
+  margin-left: 3px;
 }
 
-.weather-text {
-  font-size: 13px;
-  color: var(--text-muted);
-}
+.weather-text { font-size: 12px; color: var(--text-muted); }
+.time-text { font-size: 12px; color: var(--ink-light); }
+.time-text.is-late { color: var(--red); font-weight: 600; }
 
 .status-value {
   font-weight: 600;
-  color: var(--ink);
+  color: var(--text-primary);
 }
-
 .status-value.gold { color: var(--gold); }
-.status-value.business { color: var(--blue, #2563eb); }
+.status-value.business { color: var(--blue); }
 .status-value.share { color: var(--text-secondary); }
+.status-value.low { color: var(--red); }
 
-.status-value.low {
-  color: var(--red);
-  animation: pulse 1s infinite;
+.mini-bar {
+  width: 54px;
+  height: 6px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.mini-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.35s ease;
+}
+.bar-ok { background: var(--green); }
+.bar-warn { background: var(--gold); }
+.bar-danger { background: var(--red); }
+
+.icon-btn { padding: 4px 10px; font-size: 14px; }
+.btn-save { background: var(--green); color: #fff; border-color: var(--green); }
+.btn-save:hover { background: var(--ink-light); border-color: var(--ink-light); }
+.btn-rest { background: var(--ink); color: var(--text-inverse); border-color: var(--ink); }
+.btn-rest:hover { background: var(--ink-light); border-color: var(--ink-light); }
+
+@media (max-width: 900px) {
+  .desktop-only { display: none; }
+  .status-left, .status-right { gap: 8px; }
 }
 </style>

@@ -180,7 +180,7 @@ function getCategoryColor(cat: string) {
   font-size: 11px; line-height: 1.5;
   animation: fadeIn 0.3s ease;
 }
-.notif-item.quest_started { background: #fefce8; border: 1px solid #fde68a; }
+.notif-item.quest_started { background: var(--bg-paper); border: 1px solid #fde68a; }
 .notif-item.quest_completed { background: #f0fdf4; border: 1px solid #bbf7d0; }
 .notif-item.quest_progress { background: #eff6ff; border: 1px solid #bfdbfe; }
 .notif-icon { font-size: 14px; flex-shrink: 0; }

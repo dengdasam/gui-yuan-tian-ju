@@ -178,7 +178,7 @@ function upgradeCost(): number {
 
 .slot-processing {
   border-color: var(--gold-light);
-  background: linear-gradient(135deg, #fdf8e8, #faf3d8);
+  background: linear-gradient(135deg, var(--bg-elevated), #faf3d8);
 }
 
 .slot-done {
@@ -258,7 +258,7 @@ function upgradeCost(): number {
 }
 .recipe-card:hover:not(.recipe-disabled) {
   border-color: var(--gold-light);
-  background: linear-gradient(135deg, #fdf8e8, #fff);
+  background: linear-gradient(135deg, var(--bg-elevated), #fff);
   box-shadow: 0 2px 6px rgba(200, 164, 92, 0.15);
 }
 .recipe-disabled {
@@ -313,7 +313,7 @@ function upgradeCost(): number {
 
 .meta-warn {
   color: #c34043;
-  background: #fef0f0;
+  background: var(--bg-paper);
 }
 
 .no-recipes {

@@ -60,10 +60,9 @@ function startGame() {
   height: 100vh;
   background: linear-gradient(
     180deg,
-    #e8e4d8 0%,
-    #f0ece0 30%,
-    #f5f0e8 60%,
-    #e8e0d0 100%
+    var(--bg-primary) 0%,
+    var(--bg-paper) 45%,
+    var(--bg-primary) 100%
   );
   display: flex;
   align-items: center;

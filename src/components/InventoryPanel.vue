@@ -193,7 +193,7 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
 
 .item-card.selected {
   border-color: var(--gold);
-  background: linear-gradient(135deg, #fef9e7, #fef3c7);
+  background: linear-gradient(135deg, var(--bg-elevated), #fef3c7);
 }
 
 .item-icon {

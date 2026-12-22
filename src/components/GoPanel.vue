@@ -133,7 +133,7 @@ onMounted(() => {
   position: relative;
   width: 300px; height: 300px;
   background: #dcb468;
-  border: 2px solid #8d6e42;
+  border: 2px solid var(--text-muted);
   border-radius: 3px;
   display: grid;
   grid-template-columns: repeat(9, 1fr);

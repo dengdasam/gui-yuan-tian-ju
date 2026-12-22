@@ -3,10 +3,13 @@ import { ref, computed } from 'vue'
 import { useGameStore } from '../stores/game'
 import { crops } from '../data/crops'
 import { getCropName, getCropIcon, canPlantInSeason, getPlantProgress } from '../composables/useGameHelpers'
+import { showToast } from '../composables/useSettings'
 
 const store = useGameStore()
 const showPlant = ref(false)
 const showExpand = ref(false)
+const showBatch = ref(false)
+const batchCropId = ref<string>('')
 const selectedLand = ref<number | null>(null)
 const showToolMenu = ref<number | null>(null)
 
@@ -58,6 +61,52 @@ function availableCrops() {
 function getLandProgress(land: typeof store.farmLands[0]) {
   return getPlantProgress(land, store.totalDays)
 }
+
+const readyLands = computed(() => store.farmLands.filter(l => l.ready))
+const emptyLands = computed(() => store.farmLands.filter(l => !l.crop))
+const affordableActions = computed(() => Math.floor(store.player.stamina / 10))
+const batchCrops = computed(() => availableCrops())
+
+function openBatch() {
+  if (!batchCrops.value.some(c => c.id === batchCropId.value)) {
+    batchCropId.value = batchCrops.value[0]?.id ?? ''
+  }
+  showBatch.value = true
+}
+
+function batchHarvest() {
+  let done = 0
+  for (const land of readyLands.value) {
+    if (store.player.stamina < 10) break
+    if (store.harvestCrop(land.id)) done++
+  }
+  if (done > 0) {
+    showToast(`已收获 ${done} 块田，消耗体力 ${done * 10}`, 'success')
+  } else {
+    showToast('没有可收获的田地，或体力不足', 'warn')
+  }
+}
+
+function batchPlant() {
+  const cropId = batchCropId.value
+  if (!cropId) return
+  const crop = crops.find(c => c.id === cropId)
+  if (!crop) return
+  let done = 0
+  for (const land of emptyLands.value) {
+    if (store.player.stamina < 10) break
+    const seed = store.player.inventory.find(i => i.itemId === `${cropId}_seed`)
+    if (!seed || seed.quantity <= 0) {
+      if (store.player.gold < crop.buySeedPrice) break
+    }
+    if (store.plantCrop(land.id, cropId)) done++
+  }
+  if (done > 0) {
+    showToast(`已种下【${crop.name}】×${done}，消耗体力 ${done * 10}`, 'success')
+  } else {
+    showToast('没有空闲田地，或体力/铜钱不足', 'warn')
+  }
+}
 </script>
 
 <template>
@@ -66,6 +115,7 @@ function getLandProgress(land: typeof store.farmLands[0]) {
       <h3 class="panel-title">🌾 我的田地</h3>
       <div class="header-right">
         <span class="land-count">{{ store.plantedLands.length }}/{{ store.farmLands.length }} 块已种</span>
+        <button class="btn btn-tiny" @click="openBatch">⚒ 一键操作</button>
         <button
           v-if="store.farmLands.length < maxLands"
           class="btn btn-tiny"
@@ -163,6 +213,56 @@ function getLandProgress(land: typeof store.farmLands[0]) {
         <button class="btn" @click="showPlant = false">取消</button>
       </div>
     </div>
+
+    <!-- 一键批量操作弹窗 -->
+    <Teleport to="body">
+      <div v-if="showBatch" class="ui-modal-overlay" @click.self="showBatch = false">
+        <div class="ui-modal">
+          <div class="ui-modal-title">
+            <span>⚒ 一键农事</span>
+            <button class="ui-modal-close" @click="showBatch = false">✕</button>
+          </div>
+
+          <p class="ui-modal-note">
+            当前体力 {{ store.player.stamina }}/{{ store.effectiveMaxStamina }}，约可完成
+            <strong>{{ affordableActions }}</strong> 次农事（每次消耗 10 点体力）。体力不足时会自动停下。
+          </p>
+
+          <div class="batch-row">
+            <div>
+              <div class="batch-title">🌾 一键收获</div>
+              <div class="batch-desc">{{ readyLands.length }} 块已成熟 · 全部收获需 {{ readyLands.length * 10 }} 体力</div>
+            </div>
+            <button class="btn btn-small btn-gold" :disabled="readyLands.length === 0 || affordableActions === 0" @click="batchHarvest">
+              收获
+            </button>
+          </div>
+
+          <div class="batch-row">
+            <div>
+              <div class="batch-title">🌱 一键播种</div>
+              <div class="batch-desc">{{ emptyLands.length }} 块空闲 · 选好作物后种满空闲田</div>
+            </div>
+            <button class="btn btn-small" :disabled="emptyLands.length === 0 || affordableActions === 0 || !batchCropId" @click="batchPlant">
+              播种
+            </button>
+          </div>
+
+          <div class="batch-crop-picker">
+            <label class="batch-label">批量播种作物（当季）</label>
+            <select v-model="batchCropId" class="batch-select">
+              <option v-for="c in batchCrops" :key="c.id" :value="c.id">
+                {{ c.icon }} {{ c.name }} · 种子 {{ c.buySeedPrice }}文 · {{ c.growthDays }}天
+              </option>
+            </select>
+          </div>
+
+          <div class="ui-modal-actions">
+            <button class="btn btn-primary" @click="showBatch = false">关闭</button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -234,7 +334,7 @@ function getLandProgress(land: typeof store.farmLands[0]) {
 .expand-card {
   padding: 10px;
   margin-bottom: 8px;
-  background: linear-gradient(135deg, #fef9e7, #fdf3c7);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-elevated));
   border: 1px solid var(--gold-light);
   border-radius: var(--radius);
   display: flex;
@@ -275,7 +375,7 @@ function getLandProgress(land: typeof store.farmLands[0]) {
 }
 .land-item.ready {
   border-color: var(--gold-light);
-  background: linear-gradient(135deg, #fdf8e8, #faf3d0);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-elevated));
 }
 .land-item.planted {
   border-color: var(--green-light);
@@ -345,7 +445,7 @@ function getLandProgress(land: typeof store.farmLands[0]) {
 .plant-modal-bg {
   position: absolute;
   inset: 0;
-  background: rgba(44, 36, 22, 0.3);
+  background: var(--overlay);
   backdrop-filter: blur(2px);
 }
 .plant-modal-content {
@@ -392,5 +492,32 @@ function getLandProgress(land: typeof store.farmLands[0]) {
 .crop-desc {
   font-size: 12px;
   color: var(--text-muted);
+}
+
+/* 一键农事弹窗 */
+.batch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  background: var(--bg-primary);
+}
+.batch-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.batch-desc { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+.batch-crop-picker { margin-top: 12px; }
+.batch-label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; }
+.batch-select {
+  width: 100%;
+  padding: 7px 10px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
 }
 </style>

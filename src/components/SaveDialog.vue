@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { useGameStore } from '../stores/game'
+import ConfirmDialog from './ConfirmDialog.vue'
+import { showToast } from '../composables/useSettings'
 
 const store = useGameStore()
-const props = defineProps<{ show: boolean }>()
+defineProps<{ show: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const saves = ref(store.getAllSaves())
 const savingSlot = ref<number | null>(null)
+const pendingDeleteSlot = ref<number | null>(null)
 
 function refreshSaves() {
   saves.value = store.getAllSaves()
@@ -15,23 +18,31 @@ function refreshSaves() {
 
 function handleSave(slot: number) {
   savingSlot.value = slot
-  store.saveGame(slot)
+  const ok = store.saveGame(slot)
   refreshSaves()
+  showToast(ok ? `已保存至槽位 ${slot}` : '保存失败', ok ? 'success' : 'error')
   setTimeout(() => { savingSlot.value = null }, 1500)
 }
 
 function handleLoad(slot: number) {
   const success = store.loadGame(slot)
+  showToast(success ? `已读取槽位 ${slot}` : '读取失败', success ? 'success' : 'error')
   if (success) {
     emit('close')
   }
 }
 
 function handleDelete(slot: number) {
-  if (confirm('确定要删除这个存档吗？此操作不可撤销。')) {
-    store.deleteSave(slot)
-    refreshSaves()
-  }
+  pendingDeleteSlot.value = slot
+}
+
+function confirmDelete() {
+  if (pendingDeleteSlot.value === null) return
+  store.deleteSave(pendingDeleteSlot.value)
+  const slot = pendingDeleteSlot.value
+  pendingDeleteSlot.value = null
+  refreshSaves()
+  showToast(`已删除槽位 ${slot}`, 'info')
 }
 
 function getSaveInfo(slot: number) {
@@ -107,13 +118,24 @@ refreshSaves()
       </div>
     </div>
   </Teleport>
+
+  <ConfirmDialog
+    :show="pendingDeleteSlot !== null"
+    title="删除存档"
+    :message="`确定要删除槽位 ${pendingDeleteSlot} 的存档吗？`"
+    :consequences="['此操作不可撤销，该槽位的进度将永久清除']"
+    confirm-text="确认删除"
+    danger
+    @confirm="confirmDelete"
+    @cancel="pendingDeleteSlot = null"
+  />
 </template>
 
 <style scoped>
 .save-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -125,7 +147,7 @@ refreshSaves()
   width: 480px;
   max-width: 90vw;
   max-height: 80vh;
-  background: linear-gradient(180deg, #fdf8e8, #faf6ee, #f5eed9);
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-paper), var(--bg-primary));
   border: 2px solid var(--gold-light);
   border-radius: 12px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.3);
@@ -184,7 +206,7 @@ refreshSaves()
   border-radius: 8px;
   padding: 12px;
   margin-bottom: 10px;
-  background: white;
+  background: var(--bg-paper);
   transition: all 0.2s;
 }
 .save-slot.filled { border-color: var(--gold-light); }

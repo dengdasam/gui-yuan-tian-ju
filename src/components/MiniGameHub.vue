@@ -88,7 +88,7 @@ function choose(type: Exclude<MiniGameType, null>) {
 <style scoped>
 .hub-overlay {
   position: fixed; inset: 0; z-index: 1000;
-  background: rgba(44, 36, 22, 0.65);
+  background: var(--overlay);
   display: flex; align-items: center; justify-content: center;
   padding: 16px;
 }

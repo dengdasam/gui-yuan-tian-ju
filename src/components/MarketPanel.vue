@@ -312,7 +312,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 .market-trend.stable { color: var(--text-muted); }
 
 .price-war-alert {
-  margin-top: 8px; padding: 10px; background: linear-gradient(135deg, #fef2f2, #fff7ed);
+  margin-top: 8px; padding: 10px; background: linear-gradient(135deg, var(--bg-paper), var(--bg-paper));
   border: 1px solid var(--red-light); border-radius: var(--radius); display: flex; gap: 8px;
 }
 .alert-icon { font-size: 20px; }
@@ -398,7 +398,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 
 /* ===== 商店 Tab 样式 ===== */
 .shop-rep-bar {
-  padding: 8px 10px; background: linear-gradient(135deg, #fefce8, #fef9c3);
+  padding: 8px 10px; background: linear-gradient(135deg, var(--bg-paper), #fef9c3);
   border: 1px solid #fde68a; border-radius: var(--radius); margin-bottom: 10px;
 }
 .rep-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
@@ -412,7 +412,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 .deals-label { font-size: 12px; font-weight: 700; color: #dc2626; margin-bottom: 4px; }
 .deals-list { display: flex; gap: 6px; flex-wrap: wrap; }
 .deal-tag {
-  font-size: 10px; padding: 2px 8px; background: #fef2f2; color: #dc2626;
+  font-size: 10px; padding: 2px 8px; background: var(--bg-paper); color: #dc2626;
   border: 1px solid #fecaca; border-radius: 4px; font-weight: 600;
 }
 

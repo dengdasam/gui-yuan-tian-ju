@@ -125,7 +125,7 @@ function close() {
 .event-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: var(--overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -137,7 +137,7 @@ function close() {
   width: 560px;
   max-width: 90vw;
   max-height: 80vh;
-  background: linear-gradient(180deg, #fdf8e8, #faf6ee, #f5eed9);
+  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-paper), var(--bg-primary));
   border: 2px solid var(--gold-light);
   border-radius: 12px;
   box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.05);
@@ -203,7 +203,7 @@ function close() {
   line-height: 1.8;
   padding: 8px 12px;
   border-radius: 8px;
-  background: white;
+  background: var(--bg-paper);
 }
 
 .dialogue-line.narration {
@@ -243,7 +243,7 @@ function close() {
   font-size: 14px;
   padding: 10px 16px;
   border: 2px solid var(--gold-light);
-  background: white;
+  background: var(--bg-paper);
   color: var(--ink);
   border-radius: 8px;
   cursor: pointer;
@@ -251,7 +251,7 @@ function close() {
   text-align: left;
 }
 .choice-btn:hover {
-  background: linear-gradient(135deg, #fdf8e8, #faf6ee);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-paper));
   border-color: var(--gold);
   transform: translateX(4px);
 }

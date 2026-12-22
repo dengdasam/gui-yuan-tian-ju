@@ -115,7 +115,7 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
   position: relative;
   width: 100%; height: 100%;
   border-radius: 50%;
-  border: 2px solid #8d6e42;
+  border: 2px solid var(--text-muted);
   overflow: hidden;
 }
 .ring {
@@ -128,9 +128,9 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
   padding-top: 3px;
 }
 .r10 { width: 20%; height: 20%; background: #c0392b; }
-.r8  { width: 40%; height: 40%; background: #f5f0e8; color: var(--text-muted); }
+.r8  { width: 40%; height: 40%; background: var(--bg-primary); color: var(--text-muted); }
 .r6  { width: 60%; height: 60%; background: #c0392b; }
-.r4  { width: 80%; height: 80%; background: #f5f0e8; color: var(--text-muted); }
+.r4  { width: 80%; height: 80%; background: var(--bg-primary); color: var(--text-muted); }
 .r2  { width: 100%; height: 100%; background: #c0392b; }
 .aim-crosshair {
   position: absolute;

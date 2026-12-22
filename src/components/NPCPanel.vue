@@ -209,7 +209,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
   background: var(--bg-paper);
   overflow: hidden;
 }
-.npc-item:hover, .npc-item.selected { border-color: var(--gold-light); background: linear-gradient(135deg, #fdf8e8, #faf6ee); }
+.npc-item:hover, .npc-item.selected { border-color: var(--gold-light); background: linear-gradient(135deg, var(--bg-elevated), var(--bg-paper)); }
 .npc-item.expanded { padding-bottom: 8px; }
 
 .npc-main {
@@ -239,7 +239,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
 .quest-indicator:hover { background: var(--border-light); }
 
 .challenge-inline-btn {
-  background: linear-gradient(135deg, #fdf8e8, #f5ead0);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-elevated));
   border: 1px solid var(--gold-light);
   border-radius: 4px;
   cursor: pointer;
@@ -249,7 +249,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
   line-height: 1;
 }
 .challenge-inline-btn:hover {
-  background: linear-gradient(135deg, #fff, #f5ead0);
+  background: linear-gradient(135deg, #fff, var(--bg-elevated));
   border-color: var(--gold);
   box-shadow: 0 2px 4px rgba(200, 164, 92, 0.2);
   transform: scale(1.1);
@@ -287,7 +287,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
 /* NPC 对话气泡 */
 .npc-dialogue {
   margin-top: 10px; padding: 10px;
-  background: linear-gradient(135deg, #fdf8e8, #faf6ee);
+  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-paper));
   border: 1px solid var(--gold-light);
   border-radius: var(--radius);
   display: flex; flex-direction: column;
@@ -312,12 +312,12 @@ function isPreferred(itemId: string, npcId: string): boolean {
 
 .challenge-btn {
   flex: 1;
-  background: linear-gradient(to bottom, #fdf8e8, #f5ead0);
+  background: linear-gradient(to bottom, var(--bg-elevated), var(--bg-elevated));
   border-color: var(--gold-light);
   color: var(--ink);
 }
 .challenge-btn:hover {
-  background: linear-gradient(to bottom, #fff, #f5ead0);
+  background: linear-gradient(to bottom, #fff, var(--bg-elevated));
   border-color: var(--gold);
   box-shadow: 0 2px 6px rgba(200, 164, 92, 0.2);
 }
@@ -345,7 +345,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
   padding: 6px 10px;
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  background: white;
+  background: var(--bg-paper);
   cursor: pointer;
   transition: all 0.2s;
   font-family: var(--font-body);
@@ -359,7 +359,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
 }
 .gift-item-btn.preferred {
   border-color: var(--red);
-  background: linear-gradient(135deg, #fff5f5, #fef0f0);
+  background: linear-gradient(135deg, var(--bg-paper), var(--bg-paper));
 }
 
 .gift-icon { font-size: 14px; }
