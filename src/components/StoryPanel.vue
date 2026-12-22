@@ -107,11 +107,10 @@ function handleContinue() {
 .scene-text { font-style: italic; }
 
 .story-content {
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   padding-right: 8px;
-  min-height: 200px;
-  max-height: calc(100vh - 300px);
 }
 
 .dialogue-line {

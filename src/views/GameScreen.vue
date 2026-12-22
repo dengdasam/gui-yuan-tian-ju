@@ -231,6 +231,7 @@ function doRest() {
 .panel-left {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -241,7 +242,25 @@ function doRest() {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden;
+}
+
+/* 左侧故事面板随窗口伸缩：剩余高度全部交给剧情滚动区，不再依赖写死的 100vh-300px */
+.panel-left-content > .story-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.panel-left-content > .story-panel > .story-content {
+  flex: 1 1 auto;
+  min-height: 120px;
+  max-height: none;
+}
+
+/* 窄屏下让左侧区域可整体滚动 */
+@media (max-width: 900px) {
+  .panel-left-content {
+    overflow-y: auto;
+  }
 }
 
 .panel-right {

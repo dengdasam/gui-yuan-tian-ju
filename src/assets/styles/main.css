@@ -58,6 +58,13 @@
   box-sizing: border-box;
 }
 
+/* 根容器必须吃满视口，否则内部 flex 的 height:100% 会退化成内容高度 */
+html,
+body,
+#app {
+  height: 100%;
+}
+
 body {
   font-family: var(--font-body);
   background: var(--bg-primary);
