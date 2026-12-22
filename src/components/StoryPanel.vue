@@ -1,11 +1,28 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch, nextTick } from 'vue'
 import { useGameStore } from '../stores/game'
 import type { Effect } from '../types'
 
 const store = useGameStore()
 
 const node = computed(() => store.currentStoryNode)
+const contentRef = ref<HTMLElement | null>(null)
+
+/** 新剧情出现时滚到底部，保证最后一句完整可见，不被裁在可视区外 */
+function scrollToBottom() {
+  nextTick(() => {
+    const el = contentRef.value
+    if (el) el.scrollTop = el.scrollHeight
+  })
+}
+watch(
+  () => store.dialogueHistory.length,
+  () => scrollToBottom()
+)
+watch(
+  () => node.value,
+  () => scrollToBottom()
+)
 
 const hasChoices = computed(() => {
   return node.value?.choices && node.value.choices.length > 0
@@ -111,6 +128,8 @@ function handleContinue() {
   min-height: 0;
   overflow-y: auto;
   padding-right: 8px;
+  /* 始终给滚动条留出位置：Windows/Linux 的经典滚动条不会浮在内容上，也不会在内容变长时突然把排版挤窄 */
+  scrollbar-gutter: stable;
 }
 
 .dialogue-line {
