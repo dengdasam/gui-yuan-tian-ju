@@ -86,6 +86,56 @@ export const shopItems: ShopItem[] = [
     stock: -1,
     maxStock: -1
   },
+  {
+    id: 'shop_radish_seed',
+    name: '萝卜种子',
+    description: '秋/冬可种，4天成熟。生长期短，可做萝卜干。',
+    category: '种子',
+    basePrice: 12,
+    icon: 'radish',
+    stock: -1,
+    maxStock: -1
+  },
+  {
+    id: 'shop_soybean_seed',
+    name: '大豆种子',
+    description: '春可种，6天成熟。可制豆腐、豆浆、榨油。',
+    category: '种子',
+    basePrice: 15,
+    icon: 'soybean',
+    stock: -1,
+    maxStock: -1
+  },
+  {
+    id: 'shop_rapeseed_seed',
+    name: '油菜籽',
+    description: '秋可种，8天成熟。菜籽可榨清亮菜油。',
+    category: '种子',
+    basePrice: 16,
+    icon: 'rapeseed',
+    stock: -1,
+    maxStock: -1
+  },
+  {
+    id: 'shop_peanut_seed',
+    name: '花生种',
+    description: '夏可种，6天成熟。可炒食、榨油、做花生酥。',
+    category: '种子',
+    basePrice: 18,
+    icon: 'peanut',
+    stock: -1,
+    maxStock: -1
+  },
+  {
+    id: 'shop_peach_seed',
+    name: '桃树苗',
+    description: '夏可种，9天成熟。结出的蜜桃香甜多汁。',
+    category: '种子',
+    basePrice: 55,
+    icon: 'peach',
+    stock: -1,
+    maxStock: -1
+  },
 
   // ==================== 肥料类 ====================
   {

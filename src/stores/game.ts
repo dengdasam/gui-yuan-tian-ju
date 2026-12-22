@@ -80,14 +80,29 @@ export const useGameStore = defineStore('game', () => {
   const npcs = ref<NPC[]>(JSON.parse(JSON.stringify(initialNPCs)))
 
   // 市场
-  const market = ref<MarketPrice[]>(
-    crops.map(c => ({
+  /** 加工成品的基准市价（随 updateMarket 波动） */
+  const PROCESSED_BASE_PRICES: Record<string, number> = {
+    flour: 38, polished_rice: 49, pickled_cabbage: 27, refined_tea: 200, tea_brick: 240,
+    ginseng_slices: 400, herbal_ointment: 44, cotton_cloth: 48, grape_wine: 270, raisins: 68,
+    corn_meal: 40, potato_starch: 55, pickled_radish: 32, tofu: 46, soybean_milk: 22,
+    rapeseed_oil: 70, roasted_peanut: 48, peach_preserve: 130, rice_wine: 105,
+    noodles: 45, osmanthus_wine: 160
+  }
+
+  function buildMarket(): MarketPrice[] {
+    const entries: MarketPrice[] = crops.map(c => ({
       cropId: c.id,
       price: c.baseSellPrice,
       trend: 'stable' as const,
       demand: 'normal' as const
     }))
-  )
+    Object.entries(PROCESSED_BASE_PRICES).forEach(([id, price]) => {
+      entries.push({ cropId: id, price, trend: 'stable' as const, demand: 'normal' as const })
+    })
+    return entries
+  }
+
+  const market = ref<MarketPrice[]>(buildMarket())
 
   // 竞争对手
   const competitors = ref<Competitor[]>(JSON.parse(JSON.stringify(initialCompetitors)))
@@ -325,7 +340,12 @@ export const useGameStore = defineStore('game', () => {
         m.trend = 'stable'
       }
       const crop = crops.find(c => c.id === m.cropId)
-      const basePrice = crop ? crop.baseSellPrice : m.price
+      const basePrice = crop
+        ? crop.baseSellPrice
+        : (PROCESSED_BASE_PRICES[m.cropId] ?? m.price)
+      // 价格向基准价温和回归，避免长期漂移
+      if (m.price > basePrice * 1.6) m.price = Math.round(m.price * 0.94)
+      else if (m.price < basePrice * 0.55) m.price = Math.round(m.price * 1.06)
       m.demand = m.price > basePrice * 1.2 ? 'high' : m.price < basePrice * 0.8 ? 'low' : 'normal'
     })
   }
@@ -2122,22 +2142,7 @@ export const useGameStore = defineStore('game', () => {
       quality: 50, ready: false, autoWaterDays: 0, yieldBoost: 0
     }))
     npcs.value = JSON.parse(JSON.stringify(initialNPCs))
-    market.value = crops.map(c => ({
-      cropId: c.id, price: c.baseSellPrice, trend: 'stable' as const, demand: 'normal' as const
-    }))
-    // 加工品市场价
-    const processedMarketEntries = [
-      { id: 'flour', base: 38 }, { id: 'polished_rice', base: 49 },
-      { id: 'pickled_cabbage', base: 27 }, { id: 'refined_tea', base: 200 },
-      { id: 'tea_brick', base: 240 }, { id: 'ginseng_slices', base: 400 },
-      { id: 'herbal_ointment', base: 44 }, { id: 'cotton_cloth', base: 48 },
-      { id: 'grape_wine', base: 270 }, { id: 'raisins', base: 68 },
-    ]
-    processedMarketEntries.forEach(p => {
-      market.value.push({
-        cropId: p.id, price: p.base, trend: 'stable' as const, demand: 'normal' as const
-      })
-    })
+    market.value = buildMarket()
     competitors.value = JSON.parse(JSON.stringify(initialCompetitors))
     chamberVotes.value = []
     priceWar.value = null
@@ -2321,6 +2326,12 @@ export const useGameStore = defineStore('game', () => {
     farmLands.value = data.farmLands
     npcs.value = data.npcs
     market.value = data.market
+    // 旧存档补齐新增作物/成品的行情条目
+    buildMarket().forEach(def => {
+      if (!market.value.some(m => m.cropId === def.cropId)) {
+        market.value.push(def)
+      }
+    })
     competitors.value = data.competitors
     chamberVotes.value = data.chamberVotes
     priceWar.value = data.priceWar

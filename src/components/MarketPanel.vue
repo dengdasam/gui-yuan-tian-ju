@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useGameStore } from '../stores/game'
-import { getCropName, getCropIcon } from '../composables/useGameHelpers'
 import { showToast } from '../composables/useSettings'
+import { getCropName, getCropIcon } from '../composables/useGameHelpers'
+import { processingRecipes } from '../data/processing'
 import ConfirmDialog from './ConfirmDialog.vue'
 import type { ShopItemCategory } from '../types'
 
@@ -10,6 +11,18 @@ const store = useGameStore()
 const activeTab = ref<'shop' | 'market' | 'sell' | 'competitors' | 'chamber'>('shop')
 const shopFilter = ref<ShopItemCategory | '全部'>('全部')
 const buyQty = ref<Record<string, number>>({})
+
+/** 行情列表名称/图标：作物走作物表，加工成品走配方表 */
+function marketName(cropId: string): string {
+  const recipe = processingRecipes.find(r => r.outputItemId === cropId)
+  if (recipe) return recipe.outputName
+  return getCropName(cropId)
+}
+function marketIcon(cropId: string): string {
+  const recipe = processingRecipes.find(r => r.outputItemId === cropId)
+  if (recipe) return recipe.outputIcon
+  return getCropIcon(cropId)
+}
 
 // ---- 出售确认（防止误点"全卖"） ----
 const pendingSell = ref<{ itemId: string; name: string; quantity: number } | null>(null)
@@ -216,8 +229,8 @@ function getItemPrice(item: any): { original: number; current: number; discount:
     <div v-if="activeTab === 'market'" class="tab-content">
       <div class="market-list">
         <div v-for="item in store.market" :key="item.cropId" class="market-item">
-          <span class="market-icon"><Icon :name="getCropIcon(item.cropId)" /></span>
-          <span class="market-name">{{ getCropName(item.cropId) }}</span>
+          <span class="market-icon"><Icon :name="marketIcon(item.cropId)" /></span>
+          <span class="market-name">{{ marketName(item.cropId) }}</span>
           <span class="market-price">{{ item.price }}文</span>
           <span class="market-trend" :class="item.trend">
             <Icon :name="item.trend === 'up' ? 'arrow-up' : item.trend === 'down' ? 'arrow-down' : 'arrow-right'" :size="14" />

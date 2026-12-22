@@ -88,6 +88,84 @@ export const crops: Crop[] = [
     baseSellPrice: 90,
     yield: 12,
     icon: 'grape'
+  },
+  // ---- 扩展作物 ----
+  {
+    id: 'corn',
+    name: '玉米',
+    description: '粗粮之王，春播夏收，可磨玉米面也可煮食。',
+    season: ['春', '夏'],
+    growthDays: 6,
+    buySeedPrice: 12,
+    baseSellPrice: 30,
+    yield: 18,
+    icon: 'corn'
+  },
+  {
+    id: 'potato',
+    name: '土豆',
+    description: '耐储存的块茎作物，春、秋两季可种，是屯粮首选。',
+    season: ['春', '秋'],
+    growthDays: 7,
+    buySeedPrice: 10,
+    baseSellPrice: 26,
+    yield: 20,
+    icon: 'potato'
+  },
+  {
+    id: 'radish',
+    name: '萝卜',
+    description: '秋冬可种的根茎蔬菜，脆甜多汁，可做萝卜干。',
+    season: ['秋', '冬'],
+    growthDays: 4,
+    buySeedPrice: 6,
+    baseSellPrice: 18,
+    yield: 16,
+    icon: 'radish'
+  },
+  {
+    id: 'soybean',
+    name: '大豆',
+    description: '春播夏收的豆类，可制豆腐、豆浆，亦可榨油。',
+    season: ['春'],
+    growthDays: 6,
+    buySeedPrice: 8,
+    baseSellPrice: 24,
+    yield: 14,
+    icon: 'soybean'
+  },
+  {
+    id: 'rapeseed',
+    name: '油菜',
+    description: '春可赏花、秋可收籽，菜籽榨出的菜油清亮喷香。',
+    season: ['秋'],
+    growthDays: 8,
+    buySeedPrice: 9,
+    baseSellPrice: 28,
+    yield: 12,
+    icon: 'rapeseed'
+  },
+  {
+    id: 'peanut',
+    name: '花生',
+    description: '沙地最爱种的花生，夏收后可炒食、榨油或做花生酥。',
+    season: ['夏'],
+    growthDays: 6,
+    buySeedPrice: 10,
+    baseSellPrice: 32,
+    yield: 10,
+    icon: 'peanut'
+  },
+  {
+    id: 'peach',
+    name: '水蜜桃',
+    description: '终南山下的蜜桃，夏日成熟时满园飘香，采摘不易。',
+    season: ['夏'],
+    growthDays: 9,
+    buySeedPrice: 30,
+    baseSellPrice: 75,
+    yield: 8,
+    icon: 'peach'
   }
 ]
 
