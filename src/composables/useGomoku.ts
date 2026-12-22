@@ -1,5 +1,5 @@
 import { reactive, computed } from 'vue'
-import type { GomokuState, GomokuStone, GomokuMove, GomokuStatus } from '../types'
+import type { GomokuState, GomokuStone } from '../types'
 
 const BOARD_SIZE = 15
 
@@ -7,10 +7,6 @@ function createEmptyBoard(): GomokuStone[][] {
   return Array.from({ length: BOARD_SIZE }, () =>
     Array.from({ length: BOARD_SIZE }, () => 0 as GomokuStone)
   )
-}
-
-function cloneBoard(board: GomokuStone[][]): GomokuStone[][] {
-  return board.map(row => [...row])
 }
 
 // ---- 胜负判定 ----

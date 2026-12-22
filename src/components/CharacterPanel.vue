@@ -3,10 +3,30 @@ import { ref, computed } from 'vue'
 import { useGameStore } from '../stores/game'
 import { skillCategories, getSkillsByCategory, attributeMeta } from '../data/skills'
 import { titles } from '../data/achievements'
+import { showToast } from '../composables/useSettings'
 import type { SkillCategory } from '../types'
 
 const store = useGameStore()
 const activeCategory = ref<SkillCategory>('农耕')
+
+function doUpgradeAttribute(key: Parameters<typeof store.upgradeAttribute>[0]) {
+  if (store.upgradeAttribute(key)) {
+    showToast('属性点分配成功', 'success')
+  } else {
+    showToast('没有可用的属性点', 'warn')
+  }
+}
+
+function doUpgradeSkill(skillId: string) {
+  const block = store.getSkillUpgradeBlock(skillId)
+  if (block) {
+    showToast(`无法升级：${block}`, 'warn')
+    return
+  }
+  if (store.upgradeSkill(skillId)) {
+    showToast('技能提升成功', 'success')
+  }
+}
 
 const skills = computed(() => getSkillsByCategory(activeCategory.value))
 const currentTitle = computed(() =>
@@ -86,7 +106,7 @@ const expPercent = computed(() =>
           <button
             class="btn btn-small attr-up"
             :disabled="store.player.attributePoints < 1"
-            @click="store.upgradeAttribute(attr.key)"
+            @click="doUpgradeAttribute(attr.key)"
           >＋ 提升</button>
         </div>
       </div>
@@ -132,7 +152,7 @@ const expPercent = computed(() =>
             <button
               class="btn btn-small"
               :disabled="!!store.getSkillUpgradeBlock(node.id)"
-              @click="store.upgradeSkill(node.id)"
+              @click="doUpgradeSkill(node.id)"
             >{{ store.getSkillLevel(node.id) > 0 ? '精进' : '习得' }}</button>
           </div>
         </div>

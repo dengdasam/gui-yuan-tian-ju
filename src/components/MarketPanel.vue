@@ -1,13 +1,79 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useGameStore } from '../stores/game'
-import { getCropName, getCropIcon, formatMoney } from '../composables/useGameHelpers'
+import { getCropName, getCropIcon } from '../composables/useGameHelpers'
+import { showToast } from '../composables/useSettings'
+import ConfirmDialog from './ConfirmDialog.vue'
 import type { ShopItemCategory } from '../types'
 
 const store = useGameStore()
 const activeTab = ref<'shop' | 'market' | 'sell' | 'competitors' | 'chamber'>('shop')
 const shopFilter = ref<ShopItemCategory | '全部'>('全部')
 const buyQty = ref<Record<string, number>>({})
+
+// ---- 出售确认（防止误点"全卖"） ----
+const pendingSell = ref<{ itemId: string; name: string; quantity: number } | null>(null)
+const sellConsequences = ref<string[]>([])
+
+/** 出售单价（含议价/称号加成与加工溢价，与 store.sellItem 保持一致） */
+function sellPrice(itemId: string): number {
+  return store.getSellUnitPrice(itemId)
+}
+
+function confirmSell(item: { itemId: string; name: string; quantity: number }) {
+  pendingSell.value = { itemId: item.itemId, name: item.name, quantity: item.quantity }
+  const unit = sellPrice(item.itemId)
+  const lines = [
+    `出售【${item.name}】×${item.quantity}，单价 ${unit} 文，共得 ${unit * item.quantity} 文`,
+    '出售后不可撤回'
+  ]
+  if (store.goldBonusPercent > 0) {
+    lines.unshift(`已含议价/称号加成 +${store.goldBonusPercent}%`)
+  }
+  sellConsequences.value = lines
+}
+
+function doSell() {
+  const p = pendingSell.value
+  pendingSell.value = null
+  if (!p) return
+  const unit = sellPrice(p.itemId)
+  const ok = store.sellItem(p.itemId, p.quantity)
+  if (ok) {
+    showToast(`已出售【${p.name}】×${p.quantity}，得 ${unit * p.quantity} 文`, 'success')
+  } else {
+    showToast('出售失败，物品不足或不存在', 'warn')
+  }
+}
+
+/** 购买商店物品并给出轻提示 */
+function doBuy(item: { id: string; name: string; stock: number }) {
+  const qty = getQty(item.id)
+  const price = getItemPrice(item).current
+  const ok = store.buyShopItem(item.id, qty)
+  if (ok) {
+    showToast(`已购买【${item.name}】×${qty}，花费 ${price * qty} 文`, 'success')
+  } else {
+    showToast(item.stock !== -1 && item.stock < qty ? '库存不足' : '铜钱不足，无法购买', 'warn')
+  }
+}
+
+/** 刷新行情（推进一天，与休息逻辑一致：体力不足或深夜时先确认） */
+const pendingRefresh = ref(false)
+function refreshMarket() {
+  const lateNight = store.date.timeOfDay === '深夜'
+  if (store.player.stamina <= 20 || lateNight) {
+    pendingRefresh.value = true
+    return
+  }
+  store.advanceTime()
+  showToast('行情已刷新，新的一天开始了', 'info')
+}
+function doRefresh() {
+  pendingRefresh.value = false
+  store.advanceTime()
+  showToast('行情已刷新，新的一天开始了', 'info')
+}
 
 function getQty(itemId: string): number {
   return buyQty.value[itemId] || 1
@@ -121,7 +187,8 @@ function getItemPrice(item: any): { original: number; current: number; discount:
                 <button class="qty-btn" @click="incQty(item.id)">+</button>
               </div>
               <button class="btn btn-small btn-gold buy-btn"
-                @click="store.buyShopItem(item.id, getQty(item.id))">
+                :disabled="store.player.gold < getItemPrice(item).current * getQty(item.id) || (item.stock !== -1 && item.stock < getQty(item.id))"
+                @click="doBuy(item)">
                 购买 {{ getItemPrice(item).current * getQty(item.id) }}文
               </button>
             </div>
@@ -153,7 +220,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
           <span class="market-name">{{ getCropName(item.cropId) }}</span>
           <span class="market-price">{{ item.price }}文</span>
           <span class="market-trend" :class="item.trend">
-            {{ item.trend === 'up' ? 'arrow-up' : item.trend === 'down' ? 'arrow-down' : 'arrow-right' }}
+            <Icon :name="item.trend === 'up' ? 'arrow-up' : item.trend === 'down' ? 'arrow-down' : 'arrow-right'" :size="14" />
           </span>
         </div>
       </div>
@@ -172,32 +239,53 @@ function getItemPrice(item: any): { original: number; current: number; discount:
         </div>
       </div>
 
-      <button class="btn btn-small" style="width:100%;margin-top:8px" @click="store.advanceTime()">
+      <button class="btn btn-small" style="width:100%;margin-top:8px" @click="refreshMarket">
         刷新行情（过一天）
       </button>
+
+      <ConfirmDialog
+        :show="pendingRefresh"
+        title="确认过夜"
+        message="体力不足或已到深夜，过夜会消耗今日剩余体力并进入下一天。"
+        :consequences="['推进到第二天，恢复 10 点体力', '作物继续生长，行情会重新波动']"
+        confirm-text="过夜"
+        @confirm="doRefresh"
+        @cancel="pendingRefresh = false"
+      />
     </div>
 
     <!-- 出售 Tab -->
     <div v-if="activeTab === 'sell'" class="tab-content">
-      <div v-if="store.player.inventory.filter(i => i.type === 'crop').length === 0" class="empty-state">
-        背包里还没有可出售的农产品
+      <div v-if="store.player.inventory.filter(i => i.type === 'crop' || i.type === 'processed').length === 0" class="empty-state">
+        背包里还没有可出售的农产品或成品
       </div>
       <div v-else class="inventory-list">
         <div
-          v-for="item in store.player.inventory.filter(i => i.type === 'crop')"
+          v-for="item in store.player.inventory.filter(i => i.type === 'crop' || i.type === 'processed')"
           :key="item.itemId"
           class="inv-item"
         >
           <span class="inv-icon"><Icon :name="item.icon" /></span>
           <div class="inv-info">
-            <span class="inv-name">{{ item.name }} ×{{ item.quantity }}</span>
+            <span class="inv-name">{{ item.name }} ×{{ item.quantity }} <em v-if="item.type === 'processed'" class="processed-tag">成品</em></span>
             <span class="inv-price">
-              市价 {{ store.market.find(m => m.cropId === item.itemId)?.price || '?' }} 文/斤
+              市价 {{ sellPrice(item.itemId) }} 文/斤 · 可得 {{ sellPrice(item.itemId) * item.quantity }} 文
             </span>
           </div>
-          <button class="btn btn-small btn-gold" @click="store.sellItem(item.itemId, item.quantity)">全卖</button>
+          <button class="btn btn-small btn-gold" @click="confirmSell(item)">全卖</button>
         </div>
       </div>
+
+      <ConfirmDialog
+        :show="!!pendingSell"
+        title="确认出售"
+        message="出售后物品将从背包移除，是否继续？"
+        :consequences="sellConsequences"
+        confirm-text="确认出售"
+        danger
+        @confirm="doSell"
+        @cancel="pendingSell = null"
+      />
     </div>
 
     <!-- 商界 Tab -->
@@ -248,7 +336,9 @@ function getItemPrice(item: any): { original: number; current: number; discount:
           <div v-for="voter in store.activeChamberVote.votes" :key="voter.competitorId" class="voter-row">
             <span class="voter-name">{{ store.competitors.find(c => c.id === voter.competitorId)?.name || voter.competitorId }}</span>
             <span class="voter-status" :class="{ yes: voter.vote === 'yes', no: voter.vote === 'no', pending: !voter.voted }">
-              {{ voter.vote === 'yes' ? 'check' : voter.vote === 'no' ? 'close' : '⋯' }}
+              <Icon v-if="voter.vote === 'yes'" name="check" :size="13" />
+              <Icon v-else-if="voter.vote === 'no'" name="close" :size="13" />
+              <template v-else>⋯</template>
             </span>
           </div>
         </div>
@@ -258,7 +348,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
       <div v-if="store.chamberVotes.filter(v => v.status !== 'voting').length > 0" class="past-votes">
         <div class="section-label">过往决议</div>
         <div v-for="vote in store.chamberVotes.filter(v => v.status !== 'voting')" :key="vote.id" class="past-vote-item">
-          <span class="past-icon">{{ vote.status === 'passed' ? 'check-circle' : 'close' }}</span>
+          <span class="past-icon"><Icon :name="vote.status === 'passed' ? 'check-circle' : 'close'" :size="14" /></span>
           <span class="past-title">{{ vote.title }}</span>
           <span class="past-result">{{ vote.status === 'passed' ? '通过' : '否决' }}</span>
         </div>
@@ -325,6 +415,18 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 .empty-state { padding: 20px; text-align: center; color: var(--text-muted); font-style: italic; font-size: 13px; }
 
 .inventory-list { display: flex; flex-direction: column; gap: 6px; }
+.processed-tag {
+  display: inline-block;
+  font-style: normal;
+  font-size: 10px;
+  padding: 0 4px;
+  margin-left: 4px;
+  color: var(--gold-dark);
+  border: 1px solid var(--gold-light);
+  border-radius: 3px;
+  vertical-align: 1px;
+}
+
 .inv-item {
   display: flex; align-items: center; gap: 8px; padding: 8px;
   border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--bg-paper);

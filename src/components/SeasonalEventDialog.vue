@@ -70,7 +70,7 @@ function close() {
         <!-- 头部 -->
         <div class="event-header">
           <span class="event-season">
-            {{ store.activeSeasonalEvent.season === '春' ? 'blossom' : store.activeSeasonalEvent.season === '夏' ? 'sun' : store.activeSeasonalEvent.season === '秋' ? 'autumn-leaf' : 'snow' }}
+            <Icon :name="store.activeSeasonalEvent.season === '春' ? 'blossom' : store.activeSeasonalEvent.season === '夏' ? 'sun' : store.activeSeasonalEvent.season === '秋' ? 'autumn-leaf' : 'snow'" />
           </span>
           <span class="event-title">{{ store.activeSeasonalEvent.title }}</span>
           <button class="event-close" @click="close"><Icon name="close" /></button>

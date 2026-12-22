@@ -166,7 +166,7 @@ export function useRps() {
   function play(playerHand: RpsHand, bias: number = 0): 'win' | 'lose' | 'draw' {
     if (state.value.status !== 'playing' || state.value.playerHand !== null) return 'draw'
     // AI 出拳：依对手性格略有偏好（bias -1~1）
-    const weights = HANDS.map((h, i) => Math.max(0.15, 1 + bias * (i - 1) * 0.5))
+    const weights = HANDS.map((_, i) => Math.max(0.15, 1 + bias * (i - 1) * 0.5))
     const total = weights.reduce((a, b) => a + b, 0)
     let roll = Math.random() * total
     let aiHand: RpsHand = 'rock'

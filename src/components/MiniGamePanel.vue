@@ -225,7 +225,7 @@ onMounted(() => {
               lose: state.status === 'ai_win',
             }">
               <div class="result-emoji">
-                {{ state.status === 'player_win' ? 'party' : state.status === 'ai_win' ? 'sad' : 'handshake' }}
+                <Icon :name="state.status === 'player_win' ? 'party' : state.status === 'ai_win' ? 'sad' : 'handshake'" :size="48" />
               </div>
               <div class="result-text">{{ resultMessage }}</div>
               <div class="result-buttons">

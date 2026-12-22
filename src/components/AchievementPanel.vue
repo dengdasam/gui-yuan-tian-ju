@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useGameStore } from '../stores/game'
-import { achievements, titles, getAchievementsByCategory, getRarityLabel, getRarityColor } from '../data/achievements'
+import { achievements, titles, getAchievementsByCategory, getRarityLabel } from '../data/achievements'
 import type { Achievement, Title, AchievementRarity } from '../types'
 
 const store = useGameStore()
@@ -60,6 +60,13 @@ function selectAchievement(achievement: Achievement) {
 function selectTitle(title: Title) {
   selectedTitle.value = title
   selectedAchievement.value = null
+}
+
+/** 按称号 ID 查找并选中（用于成就详情跳转） */
+function selectTitleById(titleId?: string) {
+  if (!titleId) return
+  const found = titles.find(t => t.id === titleId)
+  if (found) selectTitle(found)
 }
 
 function equipSelectedTitle() {
@@ -181,7 +188,7 @@ function getRarityClass(rarity: AchievementRarity): string {
           <span v-if="selectedAchievement.reward.stamina"> <Icon name="bolt" />{{ selectedAchievement.reward.stamina }}体力</span>
         </div>
         <div v-if="isUnlocked(selectedAchievement.id)" class="detail-title-reward">
-          解锁称号: <span class="title-link" @click="selectTitle(titles.find(t => t.id === selectedAchievement.titleId)!)">{{ titles.find(t => t.id === selectedAchievement.titleId)?.name }}</span>
+          解锁称号: <span class="title-link" @click="selectTitleById(selectedAchievement?.titleId)">{{ titles.find(t => t.id === (selectedAchievement?.titleId ?? ''))?.name }}</span>
         </div>
       </div>
     </div>
@@ -250,7 +257,7 @@ function getRarityClass(rarity: AchievementRarity): string {
             取消装备
           </button>
           <span v-if="!selectedTitle.unlocked" class="unlock-hint">
-            完成成就【{{ achievements.find(a => a.id === selectedTitle.achievementId)?.title }}】解锁
+            完成成就【{{ achievements.find(a => a.id === selectedTitle?.achievementId)?.title }}】解锁
           </span>
         </div>
       </div>

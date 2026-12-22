@@ -1,11 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type {
-  GameState, Player, GameDate, FarmLand, NPC, MarketPrice,
-  Competitor, TimeOfDay, Weather, Season, Crop, InventoryItem,
+  Player, GameDate, FarmLand, NPC, MarketPrice,
+  Competitor, TimeOfDay, Weather, Season,
   ChamberVote, ChamberVoter, PriceWar, PriceWarParticipant,
   CargoEvent, HostileAction, SeasonalEvent, MiniGameSession, MiniGameType,
-  ProcessingState, ShopState, ShopItemEffect,
+  ProcessingState, ShopState,
   QuestJournalEntry, DailyQuest, QuestNotification,
   AchievementState, PlayerAttributes
 } from '../types'
@@ -14,7 +14,6 @@ import { npcs as initialNPCs } from '../data/npcs'
 import { crops } from '../data/crops'
 import { competitors as initialCompetitors } from '../data/competitors'
 import { processingRecipes } from '../data/processing'
-import { seasonalEvents } from '../data/seasonal-events'
 import { getActiveSeasonalEvent } from '../data/seasonal-events'
 import { shopItems as allShopItems, getSeasonalShopItems, getLimitedShopItems, isItemUnlocked } from '../data/shop'
 import { generateDailyQuests } from '../data/daily-quests'
@@ -71,7 +70,9 @@ export const useGameStore = defineStore('game', () => {
       watered: false,
       fertilized: false,
       quality: 50,
-      ready: false
+      ready: false,
+      autoWaterDays: 0,
+      yieldBoost: 0
     }))
   )
 
@@ -474,14 +475,34 @@ export const useGameStore = defineStore('game', () => {
   }
 
   // ---- 出售 ----
+  /** 计算某物品在当前市价下的最终出售单价（含加工溢价与议价/称号加成） */
+  function getSellUnitPrice(itemId: string): number {
+    const bonusPct = goldBonusPercent.value
+    // 1) 作物：直接按集市行情
+    const mp = market.value.find(m => m.cropId === itemId)
+    if (mp) {
+      return Math.max(1, Math.round(mp.price * (1 + bonusPct / 100)))
+    }
+    // 2) 加工成品：按原料市价 × 产量比 × 加工溢价估算
+    const recipe = processingRecipes.find(r => r.outputItemId === itemId)
+    if (recipe) {
+      const inputMp = market.value.find(m => m.cropId === recipe.inputItemId)
+      const inputCrop = crops.find(c => c.id === recipe.inputItemId)
+      const inputPrice = inputMp ? inputMp.price : (inputCrop ? inputCrop.baseSellPrice : 10)
+      const rawValue = (inputPrice * recipe.inputQuantity) / Math.max(1, recipe.outputQuantity)
+      const base = Math.round(rawValue * recipe.valueMultiplier)
+      return Math.max(1, Math.round(base * (1 + bonusPct / 100)))
+    }
+    // 3) 兜底
+    return Math.max(1, Math.round(10 * (1 + bonusPct / 100)))
+  }
+
   function sellItem(itemId: string, quantity: number) {
     const item = player.value.inventory.find(i => i.itemId === itemId)
     if (!item || item.quantity < quantity) return false
 
-    const mp = market.value.find(m => m.cropId === itemId)
-    const basePrice = mp ? mp.price : 10
     const bonusPct = goldBonusPercent.value
-    const price = Math.max(1, Math.round(basePrice * (1 + bonusPct / 100)))
+    const price = getSellUnitPrice(itemId)
     const total = price * quantity
 
     item.quantity -= quantity
@@ -1758,7 +1779,7 @@ export const useGameStore = defineStore('game', () => {
   }
 
   // ---- 运货触发 ----
-  function checkShipmentTrigger(cropId: string, quantity: number) {
+  function checkShipmentTrigger(cropId: string, _quantity: number) {
     // 如果收了茶叶且剧情推进到合适阶段，创建运货事件
     if (cropId === 'tea' && currentNode.value === 'ch1_prep_phase' && !flags.value['first_shipment_done']) {
       flags.value['first_shipment_done'] = true
@@ -2395,6 +2416,7 @@ export const useGameStore = defineStore('game', () => {
     getSkillLevel, getBonus, gainExp, upgradeAttribute, upgradeSkill, getSkillUpgradeBlock,
     // actions
     advanceTime, plantCrop, harvestCrop, expandLand, sellItem, buySeed,
+    getSellUnitPrice,
     buyShopItem, useShopItem, getAvailableShopItems,
     talkToNPC, giveGift, goToNode, newGame, addLog, applyEffect,
     // 成就系统函数

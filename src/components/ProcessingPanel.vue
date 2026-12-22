@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useGameStore } from '../stores/game'
 import { useProcessing } from '../composables/useProcessing'
+import { showToast } from '../composables/useSettings'
 
 const store = useGameStore()
 const { availableRecipes, hasIngredients, hasStamina, canStart, getFreeSlot } = useProcessing()
@@ -10,16 +11,33 @@ const selectedRecipe = ref<string | null>(null)
 function startProcess(recipeId: string) {
   const slotId = getFreeSlot()
   if (slotId === null) return
-  store.startProcessing(slotId, recipeId)
+  const recipe = availableRecipes.value.find(r => r.id === recipeId)
+  const ok = store.startProcessing(slotId, recipeId)
+  if (ok) {
+    showToast(`开始加工【${recipe?.name ?? '配方'}】，${recipe?.processDays ?? 0} 天后可取`, 'success')
+  } else {
+    showToast('无法开始加工：材料、体力或槽位不足', 'warn')
+  }
   selectedRecipe.value = null
 }
 
 function claim(slotId: number) {
-  store.claimProcessed(slotId)
+  const slot = store.processingState.slots.find(s => s.id === slotId)
+  const recipe = slot?.recipeId ? availableRecipes.value.find(r => r.id === slot.recipeId) : undefined
+  if (store.claimProcessed(slotId)) {
+    showToast(`收取了【${recipe?.outputName ?? '成品'}】`, 'success')
+  } else {
+    showToast('尚未加工完成，无法收取', 'warn')
+  }
 }
 
 function upgradeSlot() {
-  store.upgradeProcessingSlot()
+  const cost = upgradeCost()
+  if (store.upgradeProcessingSlot()) {
+    showToast(`加工坊升级成功，花费 ${cost} 文`, 'success')
+  } else {
+    showToast('升级失败：已满级或铜钱不足', 'warn')
+  }
 }
 
 function canUpgrade(): boolean {

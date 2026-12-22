@@ -33,7 +33,12 @@ const canExpand = computed(() =>
 
 function expandLand() {
   if (!canExpand.value) return
-  store.expandLand()
+  const cost = expandCost.value
+  if (store.expandLand()) {
+    showToast(`开垦了新田地，花费 ${cost} 文`, 'success')
+  } else {
+    showToast('铜钱不足，无法开垦', 'warn')
+  }
   showExpand.value = false
 }
 
@@ -44,14 +49,22 @@ function openPlant(landId: number) {
 
 function doPlant(cropId: string) {
   if (selectedLand.value !== null) {
-    store.plantCrop(selectedLand.value, cropId)
+    const name = crops.find(c => c.id === cropId)?.name ?? '作物'
+    const ok = store.plantCrop(selectedLand.value, cropId)
+    showToast(ok ? `种下了【${name}】` : '无法种植：季节不符、体力不足或铜钱不够', ok ? 'success' : 'warn')
     showPlant.value = false
     selectedLand.value = null
   }
 }
 
 function doHarvest(landId: number) {
-  store.harvestCrop(landId)
+  const land = store.farmLands.find(l => l.id === landId)
+  const name = land?.crop ? crops.find(c => c.id === land.crop)?.name ?? '作物' : '作物'
+  if (store.harvestCrop(landId)) {
+    showToast(`收获了【${name}】`, 'success')
+  } else {
+    showToast('这块田还不能收获', 'warn')
+  }
 }
 
 function availableCrops() {

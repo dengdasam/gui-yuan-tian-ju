@@ -26,7 +26,7 @@ export function useAutoSave(intervalMinutes = 5) {
   }
 
   // 监听阶段变化，自动保存
-  watch(() => store.phase, (newPhase, oldPhase) => {
+  watch(() => store.phase, (newPhase) => {
     if (newPhase === 'playing') {
       startAutoSave()
     } else {

@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useGameStore } from '../stores/game'
-import { formatMoney } from '../composables/useGameHelpers'
+import { showToast } from '../composables/useSettings'
+import ConfirmDialog from './ConfirmDialog.vue'
 
 const store = useGameStore()
 
-const activeTab = ref<'all' | 'seed' | 'crop' | 'gift' | 'special'>('all')
+const activeTab = ref<'all' | 'seed' | 'crop' | 'processed' | 'gift' | 'special' | 'tool'>('all')
 const selectedItem = ref<string | null>(null)
+
+// ---- 出售确认（防止误触一键全卖） ----
+const pendingSell = ref<{ itemId: string; name: string; quantity: number } | null>(null)
+const sellConsequences = ref<string[]>([])
 
 const filteredItems = computed(() => {
   if (activeTab.value === 'all') return store.player.inventory
@@ -16,13 +21,43 @@ const filteredItems = computed(() => {
 const itemCount = computed(() => store.player.inventory.reduce((sum, i) => sum + i.quantity, 0))
 
 function getTypeLabel(type: string): string {
-  const map: Record<string, string> = { seed: '种子', crop: '作物', gift: '礼物', special: '特殊', tool: '工具' }
+  const map: Record<string, string> = { seed: '种子', crop: '作物', processed: '成品', gift: '礼物', special: '特殊', tool: '工具' }
   return map[type] || type
 }
 
 function getTypeColor(type: string): string {
-  const map: Record<string, string> = { seed: '#5a9e6f', crop: '#c8a45c', gift: '#c34043', special: '#7c3aed', tool: '#6366f1' }
+  const map: Record<string, string> = { seed: '#5a9e6f', crop: '#c8a45c', processed: '#b45309', gift: '#c34043', special: '#7c3aed', tool: '#6366f1' }
   return map[type] || '#999'
+}
+
+function sellUnit(itemId: string): number {
+  return store.getSellUnitPrice(itemId)
+}
+
+function askSell(item: { itemId: string; name: string; quantity: number }) {
+  pendingSell.value = { itemId: item.itemId, name: item.name, quantity: item.quantity }
+  const unit = sellUnit(item.itemId)
+  const lines = [
+    `出售【${item.name}】×${item.quantity}，单价 ${unit} 文，共得 ${unit * item.quantity} 文`,
+    '出售后不可撤回'
+  ]
+  if (store.goldBonusPercent > 0) {
+    lines.unshift(`已含议价/称号加成 +${store.goldBonusPercent}%`)
+  }
+  sellConsequences.value = lines
+}
+
+function doSell() {
+  const p = pendingSell.value
+  pendingSell.value = null
+  if (!p) return
+  const unit = sellUnit(p.itemId)
+  const ok = store.sellItem(p.itemId, p.quantity)
+  if (ok) {
+    showToast(`已出售【${p.name}】×${p.quantity}，得 ${unit * p.quantity} 文`, 'success')
+  } else {
+    showToast('出售失败，物品不足或不存在', 'warn')
+  }
 }
 
 function useItem(itemId: string) {
@@ -33,12 +68,22 @@ function useItem(itemId: string) {
     // 种子使用：跳转到种田
     selectedItem.value = itemId
     store.addLog(`选中了【${item.name}】，前往田地进行种植。`, 'action')
-  } else if (item.type === 'crop') {
-    // 作物：直接出售
-    store.sellItem(itemId, item.quantity)
+    showToast(`已选中【${item.name}】，请到「田地」面板种植`, 'info')
+  } else if (item.type === 'crop' || item.type === 'processed') {
+    // 作物/成品：确认后出售
+    askSell(item)
   } else if (item.type === 'gift') {
     selectedItem.value = itemId
     store.addLog(`选中了【${item.name}】，可前往村中送给NPC。`, 'action')
+    showToast(`已选中【${item.name}】，请到「村中」面板送给 NPC`, 'info')
+  } else if (item.type === 'tool') {
+    // 工具：直接尝试使用（可对目标田地生效的会自动选择）
+    const ok = store.useShopItem(item.itemId)
+    if (ok) {
+      showToast(`已使用【${item.name}】`, 'success')
+    } else {
+      showToast(`【${item.name}】需要在「田地」面板中选择目标田地使用`, 'info')
+    }
   }
 }
 
@@ -46,6 +91,8 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
   { key: 'all', label: '全部', icon: 'bag' },
   { key: 'seed', label: '种子', icon: 'nut' },
   { key: 'crop', label: '作物', icon: 'grain' },
+  { key: 'processed', label: '成品', icon: 'canned' },
+  { key: 'tool', label: '工具', icon: 'wrench' },
   { key: 'gift', label: '礼物', icon: 'gift' },
   { key: 'special', label: '特殊', icon: 'gem' }
 ]
@@ -93,9 +140,23 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
           <span class="item-type-tag" :style="{ color: getTypeColor(item.type), borderColor: getTypeColor(item.type) }">
             {{ getTypeLabel(item.type) }}
           </span>
+          <span v-if="item.type === 'crop' || item.type === 'processed'" class="item-sell-hint">
+            可卖 {{ sellUnit(item.itemId) }} 文/件
+          </span>
         </div>
       </div>
     </div>
+
+    <ConfirmDialog
+      :show="!!pendingSell"
+      title="确认出售"
+      message="出售后物品将从背包移除，是否继续？"
+      :consequences="sellConsequences"
+      confirm-text="确认出售"
+      danger
+      @confirm="doSell"
+      @cancel="pendingSell = null"
+    />
 
     <!-- 选中物品操作 -->
     <div v-if="selectedItem" class="item-actions">
@@ -241,6 +302,12 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
   padding: 1px 6px;
   border: 1px solid;
   border-radius: 3px;
+}
+
+.item-sell-hint {
+  font-size: 10px;
+  color: var(--gold);
+  white-space: nowrap;
 }
 
 .item-actions {

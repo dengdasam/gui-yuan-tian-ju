@@ -110,7 +110,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
                   @click.stop="toggleQuest(npc.id)"
                   :title="npc.sideQuests.find(q => q.stage > 0) ? '支线进行中' : '查看支线'"
                 >
-                  {{ npc.sideQuests.some(q => q.stage > 0) ? 'book-open' : 'clock' }}
+                  <Icon :name="npc.sideQuests.some(q => q.stage > 0) ? 'book-open' : 'clock'" />
                 </button>
                 <button
                   v-if="canChallenge(npc.id)"
@@ -157,7 +157,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
 
     <!-- NPC 对话气泡 -->
     <div v-if="npcDialogue && selectedNPC && !showQuest" class="npc-dialogue">
-      <span class="dialogue-avatar"><Icon :name="store.npcs.find(n => n.id === selectedNPC)?.icon" /></span>
+      <span class="dialogue-avatar"><Icon :name="store.npcs.find(n => n.id === selectedNPC)?.icon ?? 'person'" /></span>
       <span class="dialogue-text">{{ npcDialogue }}</span>
       <div v-if="store.npcs.find(n => n.id === selectedNPC)?.met" class="gift-area">
         <div class="npc-action-buttons">

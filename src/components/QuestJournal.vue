@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useGameStore } from '../stores/game'
+import { showToast } from '../composables/useSettings'
 
 const store = useGameStore()
 const showCompleted = ref(false)
+
+function claimQuest(questId: string) {
+  const dq = store.dailyQuests.find(q => q.id === questId)
+  if (store.claimDailyQuest(questId)) {
+    showToast(`领取任务奖励 ${dq?.rewardGold ?? 0} 文`, 'success')
+  } else {
+    showToast('任务尚未完成或奖励已领取', 'warn')
+  }
+}
 
 const activeEntries = computed(() =>
   store.questJournal.filter(e => !e.completed)
@@ -48,10 +58,10 @@ function getCategoryColor(cat: string) {
     <div v-if="store.questNotifications.length > 0" class="notif-area">
       <div v-for="(n, i) in store.questNotifications.slice(0, 3)" :key="i" class="notif-item"
         :class="n.type">
-        <span class="notif-icon">{{ 
+        <span class="notif-icon"><Icon :name="
           n.type === 'quest_started' ? 'megaphone' :
           n.type === 'quest_completed' ? 'check-circle' : 'book-open'
-        }}</span>
+        " /></span>
         <span class="notif-text">
           <strong>{{ n.questTitle }}</strong>
           <span v-if="n.npcName"> - {{ n.npcName }}</span>
@@ -87,7 +97,7 @@ function getCategoryColor(cat: string) {
           <button
             v-if="dq.completed && !dq.claimed"
             class="btn btn-small btn-gold claim-btn"
-            @click="store.claimDailyQuest(dq.id)"
+            @click="claimQuest(dq.id)"
           >领取</button>
         </div>
       </div>
