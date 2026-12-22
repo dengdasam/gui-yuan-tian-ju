@@ -178,7 +178,7 @@ const sceneClass = computed(() => [`p-${scene.value.particle}`])
 .clouds { position: absolute; top: 0; left: 0; right: 0; height: 60px; z-index: 2; pointer-events: none; }
 .cloud {
   position: absolute;
-  opacity: 0.62;
+  opacity: 0.42;
   animation: drift 26s linear infinite;
 }
 .cloud-1 { top: 4px; left: -10%; animation-duration: 25s; }
@@ -202,7 +202,7 @@ const sceneClass = computed(() => [`p-${scene.value.particle}`])
   to { transform: translateX(4%); opacity: 0.9; }
 }
 
-.scene-elements { position: absolute; inset: 0; z-index: 4; }
+.scene-elements { position: absolute; inset: 0; z-index: 4; opacity: 0.88; }
 .scene-el {
   position: absolute;
   animation: float 3s ease-in-out infinite;
