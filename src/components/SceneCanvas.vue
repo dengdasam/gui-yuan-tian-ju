@@ -84,6 +84,16 @@ const weatherIcon = computed(() => {
 })
 
 const sceneClass = computed(() => [`p-${scene.value.particle}`])
+
+/** 今日天气对农事的简要影响文案 */
+const weatherEffectText = computed(() => {
+  const e = store.weatherEffect
+  if (e.growthMod > 0) return `生长加速`
+  if (e.growthMod < 0) return `作物受冻`
+  if (e.yieldMod > 5) return `收获 +${e.yieldMod}%`
+  if (e.yieldMod < 0) return `收获 ${e.yieldMod}%`
+  return ''
+})
 </script>
 
 <template>
@@ -143,10 +153,14 @@ const sceneClass = computed(() => [`p-${scene.value.particle}`])
     <!-- 左上天气角标 -->
     <div class="scene-hud">
       <span class="hud-badge"><Icon :name="weatherIcon" :size="13" /> {{ store.date.weather }} · {{ store.date.timeOfDay }}</span>
+      <span v-if="store.weatherEffect.growthMod !== 0 || store.weatherEffect.yieldMod !== 0" class="hud-effect" :class="{ up: store.weatherEffect.growthMod > 0, down: store.weatherEffect.growthMod < 0 || store.weatherEffect.yieldMod < 0 }">
+        <Icon :name="store.weatherEffect.growthMod > 0 ? 'arrow-up' : store.weatherEffect.growthMod < 0 ? 'arrow-down' : store.weatherEffect.yieldMod > 0 ? 'sparkle' : 'arrow-down'" :size="11" />
+        {{ weatherEffectText }}
+      </span>
     </div>
 
     <!-- 场景氛围文字 -->
-    <div class="scene-mood">{{ scene.mood }}</div>
+    <div class="scene-mood">{{ scene.mood }} · {{ store.weatherEffect.proverb }}</div>
   </div>
 </template>
 
@@ -278,6 +292,10 @@ const sceneClass = computed(() => [`p-${scene.value.particle}`])
   top: 8px;
   left: 10px;
   z-index: 7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
 }
 .hud-badge {
   display: inline-flex;
@@ -291,6 +309,20 @@ const sceneClass = computed(() => [`p-${scene.value.particle}`])
   border-radius: 12px;
   letter-spacing: 0.5px;
 }
+.hud-effect {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  font-size: 10px;
+  border-radius: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  letter-spacing: 0.3px;
+}
+.hud-effect.up { color: var(--green); border-color: var(--green); }
+.hud-effect.down { color: var(--red); border-color: var(--red); }
 
 .scene-mood {
   position: absolute;

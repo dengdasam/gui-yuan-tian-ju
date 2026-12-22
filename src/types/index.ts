@@ -98,6 +98,41 @@ export interface FarmLand {
   yieldBoost: number    // 产量加成百分比（如50表示+50%）
 }
 
+// ---- 家宅庭院 ----
+export interface HomesteadEffect {
+  /** charm: 纯观赏（累计值）；produce: 每日产出物品；gold/fame: 每日收益；auto_water: 每日自动浇水田块数 */
+  type: 'charm' | 'produce' | 'gold' | 'fame' | 'auto_water'
+  value?: number
+  itemId?: string
+  itemName?: string
+  itemIcon?: string
+  quantity?: number
+  label: string
+}
+
+export interface HomesteadItem {
+  id: string
+  name: string
+  description: string
+  category: '观赏' | '产出' | '实用'
+  cost: number
+  icon: string
+  unlockCondition?: string
+  effect: HomesteadEffect
+}
+
+export interface HomesteadDailyReport {
+  day: number
+  gold: number
+  fame: number
+  items: { itemId: string; name: string; quantity: number }[]
+  note?: string
+}
+
+// ---- 杂项 ----
+/** 游戏标记：键为字符串，值为布尔或数字（如 forage_day 记录采集日） */
+export type GameFlagValue = boolean | number
+
 export interface InventoryItem {
   itemId: string
   name: string

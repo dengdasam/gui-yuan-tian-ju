@@ -7,7 +7,8 @@ import type {
   CargoEvent, HostileAction, SeasonalEvent, MiniGameSession, MiniGameType,
   ProcessingState, ShopState,
   QuestJournalEntry, DailyQuest, QuestNotification,
-  AchievementState, PlayerAttributes
+  AchievementState, PlayerAttributes,
+  HomesteadDailyReport
 } from '../types'
 import { storyNodes, chapters } from '../data/story'
 import { npcs as initialNPCs } from '../data/npcs'
@@ -23,6 +24,8 @@ import {
 } from '../data/epic-quest'
 import { achievements, titles } from '../data/achievements'
 import { skillNodes, defaultAttributes, expForNextLevel, getSkillNode } from '../data/skills'
+import { WEATHER_EFFECTS, WEATHER_POOL, isColdHardy } from '../data/weather'
+import { homesteadItems, getHomesteadItem } from '../data/homestead'
 
 export const useGameStore = defineStore('game', () => {
   // ========== 状态 ==========
@@ -31,7 +34,7 @@ export const useGameStore = defineStore('game', () => {
   const currentNode = ref('prologue_start')
   const currentChapter = ref('prologue')
   const dialogueHistory = ref<{ speaker: string; content: string }[]>([])
-  const flags = ref<Record<string, boolean>>({})
+  const flags = ref<Record<string, boolean | number>>({})
   const log = ref<{ day: number; timeOfDay: TimeOfDay; type: string; message: string }[]>([])
   const completedSeasonalEvents = ref<string[]>([])
 
@@ -174,6 +177,11 @@ export const useGameStore = defineStore('game', () => {
   const priceWarCount = ref(0)               // 参与价格战次数
   const epicQuestCompleted = ref(false)      // 史诗任务是否完成
 
+  // ---- 家宅庭院 ----
+  const homesteadOwned = ref<string[]>([])
+  const homesteadLastCollectDay = ref(0)
+  const homesteadLastReport = ref<HomesteadDailyReport | null>(null)
+
   // ========== 计算属性 ==========
   const currentStoryNode = computed(() => storyNodes[currentNode.value] || null)
 
@@ -225,6 +233,160 @@ export const useGameStore = defineStore('game', () => {
   const affectionBonusPercent = computed(() => getBonus('affection_boost'))
   const processingBoostPercent = computed(() => Math.min(60, getBonus('processing_boost')))
 
+  // ---- 天气效果 ----
+  /** 当前天气效果（icon/proverb/growthMod/yieldMod/autoWater） */
+  const weatherEffect = computed(() => WEATHER_EFFECTS[date.value.weather])
+  /** 天气预报：接下来 3 天的预估天气（供田地面板展示） */
+  const weatherForecast = computed((): Weather[] => {
+    const pool = WEATHER_POOL[date.value.season]
+    // 用日期做稳定种子，避免每次渲染抖动
+    const seed = date.value.year * 372 + date.value.month * 31 + date.value.day
+    return [0, 1, 2].map(i => pool[(seed + i * 7) % pool.length]!)
+  })
+  /** 今日可采山货是否已采 */
+  const forageDone = computed(() => {
+    const day = flags.value.forage_day
+    return typeof day === 'number' && day >= totalDays.value
+  })
+  /** 今日可采山货（随季节与天气变化） */
+  const forageOffer = computed(() => {
+    const season = date.value.season
+    const weather = date.value.weather
+    const table: Record<Season, { itemId: string; name: string; icon: string; desc: string; qty: number; note?: string }[]> = {
+      春: [
+        { itemId: 'forage_herb', name: '春野菜', icon: 'herb', desc: '田埂边冒头的荠菜、马兰头，鲜嫩可口。', qty: 3 },
+        { itemId: 'forage_flower', name: '桃花瓣', icon: 'blossom', desc: '落了一地的花瓣，可酿花酒、做花糕。', qty: 4 }
+      ],
+      夏: [
+        { itemId: 'forage_lotus', name: '莲蓬', icon: 'blossom', desc: '溪边荷塘的莲蓬，剥出的莲子清甜。', qty: 2 },
+        { itemId: 'forage_berry', name: '野莓', icon: 'berry', desc: '山脚灌木丛里的酸甜野果。', qty: 4 }
+      ],
+      秋: [
+        { itemId: 'forage_mushroom', name: '秋菇', icon: 'sprout', desc: '雨后松林里的山菇，炖汤最鲜。', qty: 3 },
+        { itemId: 'forage_nut', name: '野栗子', icon: 'nut', desc: '毛栗子落满山坡，炒熟后满院飘香。', qty: 3 }
+      ],
+      冬: [
+        { itemId: 'forage_root', name: '冬根菜', icon: 'radish', desc: '雪窝里挖出的野生根菜，耐放耐煮。', qty: 2 },
+        { itemId: 'forage_firewood', name: '枯柴', icon: 'wood', desc: '山间枯枝，可添灶取暖。', qty: 3 }
+      ]
+    }
+    const list = table[season]
+    // 雨天/雪天多一份山货
+    const bonus = weather === '小雨' || weather === '大雨' || weather === '雪'
+    return bonus
+      ? list.map(o => ({ ...o, qty: o.qty + 1, note: '雨后山货更丰' }))
+      : list
+  })
+  /** 采集山货（每日一次） */
+  function gatherForage(index: number): { ok: boolean; name?: string; qty?: number } {
+    if (forageDone.value) return { ok: false }
+    const offer = forageOffer.value[index]
+    if (!offer) return { ok: false }
+    if (player.value.stamina < 5) return { ok: false }
+    player.value.stamina -= 5
+    const existing = player.value.inventory.find(i => i.itemId === offer.itemId)
+    if (existing) existing.quantity += offer.qty
+    else player.value.inventory.push({
+      itemId: offer.itemId, name: offer.name, type: 'gift', quantity: offer.qty,
+      description: offer.desc, icon: offer.icon
+    })
+    flags.value.forage_day = totalDays.value
+    addLog(`在山间采得【${offer.name}】×${offer.qty}，消耗 5 点体力。`, 'action')
+    return { ok: true, name: offer.name, qty: offer.qty }
+  }
+  /** 今日是否已领取院中产出 */
+  const homesteadCanCollect = computed(
+    () => homesteadOwned.value.length > 0 && homesteadLastCollectDay.value < totalDays.value
+  )
+  /** 院中装饰带来的观赏值合计 */
+  const homesteadCharm = computed(() =>
+    homesteadOwned.value.reduce((sum, id) => {
+      const def = getHomesteadItem(id)
+      return sum + (def?.effect.type === 'charm' ? (def.effect.value ?? 0) : 0)
+    }, 0)
+  )
+  /** 某庭院建筑是否可建造（解锁条件） */
+  function isHomesteadUnlocked(itemId: string): boolean {
+    const def = getHomesteadItem(itemId)
+    if (!def) return false
+    if (homesteadOwned.value.includes(itemId)) return false
+    const cond = def.unlockCondition
+    if (!cond) return true
+    const m = cond.match(/声望\s*[≥>=]\s*(\d+)/)
+    if (m) return player.value.fame >= parseInt(m[1])
+    const f = cond.match(/田地等级\s*[≥>=]\s*(\d+)/)
+    if (f) return player.value.farmLevel >= parseInt(f[1])
+    const a = cond.match(/与(.+?)好感\s*[≥>=]\s*(\d+)/)
+    if (a) {
+      const npc = npcs.value.find(n => n.name === a[1])
+      return !!npc && npc.affection >= parseInt(a[2])
+    }
+    return false
+  }
+  /** 建造庭院建筑 */
+  function buildHomestead(itemId: string): boolean {
+    const def = getHomesteadItem(itemId)
+    if (!def) return false
+    if (homesteadOwned.value.includes(itemId)) return false
+    if (!isHomesteadUnlocked(itemId)) return false
+    if (player.value.gold < def.cost) return false
+    player.value.gold -= def.cost
+    homesteadOwned.value.push(itemId)
+    addLog(`在院中建造了【${def.name}】，花费 ${def.cost} 文。`, 'action')
+    if (def.effect.type === 'charm') {
+      player.value.fame += def.effect.value ?? 0
+    }
+    checkAchievements()
+    return true
+  }
+  /** 领取院中产出（每日一次） */
+  function collectHomestead(): boolean {
+    if (!homesteadCanCollect.value) return false
+    const report: HomesteadDailyReport = { day: totalDays.value, gold: 0, fame: 0, items: [] }
+    const got: Record<string, { itemId: string; name: string; quantity: number }> = {}
+    homesteadOwned.value.forEach(id => {
+      const def = getHomesteadItem(id)
+      if (!def) return
+      const e = def.effect
+      if (e.type === 'gold') {
+        report.gold += e.value ?? 0
+      } else if (e.type === 'fame') {
+        report.fame += e.value ?? 0
+      } else if (e.type === 'produce' && e.itemId) {
+        const qty = e.quantity ?? 1
+        if (!got[e.itemId]) got[e.itemId] = { itemId: e.itemId, name: e.itemName || e.itemId, quantity: 0 }
+        got[e.itemId].quantity += qty
+        const existing = player.value.inventory.find(i => i.itemId === e.itemId)
+        if (existing) existing.quantity += qty
+        else player.value.inventory.push({
+          itemId: e.itemId, name: e.itemName || e.itemId, type: 'gift',
+          quantity: qty, description: `院中产出的${e.itemName || e.itemId}，可送礼换取好感。`, icon: e.itemIcon || 'gem'
+        })
+      } else if (e.type === 'auto_water') {
+        const target = farmLands.value.find(l => l.crop && !l.ready && !l.watered)
+        if (target) {
+          target.watered = true
+          report.note = '水井已为一块田浇了水'
+        }
+      }
+    })
+    report.items = Object.values(got)
+    homesteadLastCollectDay.value = totalDays.value
+    homesteadLastReport.value = report
+    if (report.gold > 0) {
+      player.value.gold += report.gold
+      addLog(`院中收入 ${report.gold} 文。`, 'action')
+    }
+    if (report.fame > 0) {
+      player.value.fame += report.fame
+      addLog(`院中景致引来宾客，声望 +${report.fame}。`, 'action')
+    }
+    if (report.items.length > 0) {
+      addLog(`院中产出：${report.items.map(i => `${i.name}×${i.quantity}`).join('、')}。`, 'action')
+    }
+    return true
+  }
+
   // ========== 方法 ==========
 
   // ---- 时间推进 ----
@@ -253,22 +415,33 @@ export const useGameStore = defineStore('game', () => {
     date.value.timeOfDay = timeOrder[(tIdx + 1) % timeOrder.length]
 
     // 按季节加权随机天气（含大雨）
-    const weatherPool: Record<Season, Weather[]> = {
-      春: ['晴', '晴', '晴', '阴', '小雨', '小雨'],
-      夏: ['晴', '晴', '晴', '阴', '小雨', '大雨'],
-      秋: ['晴', '晴', '阴', '阴', '小雨'],
-      冬: ['晴', '阴', '小雨', '雪', '雪']
-    }
+    const weatherPool: Record<Season, Weather[]> = WEATHER_POOL
     const weathers = weatherPool[date.value.season]
     date.value.weather = weathers[Math.floor(Math.random() * weathers.length)]
 
-    // 体力恢复
+    // 当日天气效果：雨天自动浇水，雪天作物受冻
+    const wEffect = WEATHER_EFFECTS[date.value.weather]
+    if (wEffect.autoWater) {
+      farmLands.value.forEach(land => {
+        if (land.crop && !land.ready) land.watered = true
+      })
+    }
+
+    // 体力恢复（雨后延后，雪天冻手少恢复 2 点）
+    const staminaRecover = wEffect.cold ? 8 : 10
     player.value.stamina = Math.min(
       effectiveMaxStamina.value,
-      player.value.stamina + 10
+      player.value.stamina + staminaRecover
     )
 
     // 作物生长 + 自动浇水
+    // 天气修正：雨天生长 +2，阴天入夜仍 +1，雪天 -3（耐寒作物不受影响）
+    const weatherAdjust = (cropId: string): number => {
+      if (wEffect.cold && !isColdHardy(cropId)) return -3
+      if (date.value.weather === '小雨') return 2
+      if (date.value.weather === '大雨') return 1
+      return 0
+    }
     farmLands.value.forEach(land => {
       // 自动浇水消耗
       if (land.autoWaterDays > 0) {
@@ -282,13 +455,18 @@ export const useGameStore = defineStore('game', () => {
         const crop = crops.find(c => c.id === land.crop)
         if (crop) {
           const daysPlanted = totalDays.value - land.plantedDay
-          if (daysPlanted >= crop.growthDays) {
+          const adjust = weatherAdjust(land.crop)
+          if (daysPlanted + adjust >= crop.growthDays) {
             land.ready = true
             addLog(`【${crop.name}】成熟了，可以收获！`, 'action')
           }
         }
       }
     })
+
+    // 查询新作物是否适合在此季节种植
+    // 天气提示
+    addLog(`今日${date.value.weather}：${WEATHER_EFFECTS[date.value.weather].proverb}`, 'system')
 
     // 市场波动
     updateMarket()
@@ -405,7 +583,7 @@ export const useGameStore = defineStore('game', () => {
     const mp = market.value.find(m => m.cropId === land.crop)
     const price = mp ? mp.price : crop.baseSellPrice
 
-    // 应用产量加成（工具 + 称号/技能/属性）
+    // 应用产量加成（工具 + 称号/技能/属性 + 天气）
     let actualYield = crop.yield
     let bonusPct = yieldBonusPercent.value
     if (land.yieldBoost > 0) {
@@ -413,11 +591,20 @@ export const useGameStore = defineStore('game', () => {
       addLog(`金镰刀加成！产量 +${land.yieldBoost}%`, 'system')
       land.yieldBoost = 0
     }
+    // 天气影响收获产量：晴天 +5%，大雨 -10%
+    const harvestWeather = WEATHER_EFFECTS[date.value.weather]
+    if (harvestWeather.yieldMod !== 0) {
+      bonusPct += harvestWeather.yieldMod
+      const sign = harvestWeather.yieldMod > 0 ? '+' : ''
+      addLog(`今日${date.value.weather}：收获产量 ${sign}${harvestWeather.yieldMod}%`, 'system')
+    }
     if (bonusPct > 0) {
       actualYield = Math.floor(crop.yield * (1 + bonusPct / 100))
       if (yieldBonusPercent.value > 0) {
         addLog(`称号/技能/属性加成：产量 +${yieldBonusPercent.value}%`, 'system')
       }
+    } else if (bonusPct < 0) {
+      actualYield = Math.max(1, Math.floor(crop.yield * (1 + bonusPct / 100)))
     }
 
     const existItem = player.value.inventory.find(i => i.itemId === land.crop)
@@ -2177,6 +2364,10 @@ export const useGameStore = defineStore('game', () => {
     singleSellValue.value = 0
     priceWarCount.value = 0
     epicQuestCompleted.value = false
+    // 家宅庭院重置
+    homesteadOwned.value = []
+    homesteadLastCollectDay.value = 0
+    homesteadLastReport.value = null
     
     initDailyQuests()
 
@@ -2229,6 +2420,9 @@ export const useGameStore = defineStore('game', () => {
     singleSellValue: number
     priceWarCount: number
     epicQuestCompleted: boolean
+    // 家宅庭院
+    homesteadOwned?: string[]
+    homesteadLastCollectDay?: number
   }
 
   function getSaveData(): SaveData {
@@ -2271,6 +2465,8 @@ export const useGameStore = defineStore('game', () => {
       singleSellValue: singleSellValue.value,
       priceWarCount: priceWarCount.value,
       epicQuestCompleted: epicQuestCompleted.value,
+      homesteadOwned: [...homesteadOwned.value],
+      homesteadLastCollectDay: homesteadLastCollectDay.value,
     }
   }
 
@@ -2360,6 +2556,10 @@ export const useGameStore = defineStore('game', () => {
     if (data.singleSellValue !== undefined) singleSellValue.value = data.singleSellValue
     if (data.priceWarCount !== undefined) priceWarCount.value = data.priceWarCount
     if (data.epicQuestCompleted !== undefined) epicQuestCompleted.value = data.epicQuestCompleted
+    // 家宅庭院（旧存档无此字段时保持空院）
+    homesteadOwned.value = Array.isArray(data.homesteadOwned) ? data.homesteadOwned : []
+    homesteadLastCollectDay.value = data.homesteadLastCollectDay ?? 0
+    homesteadLastReport.value = null
 
     addLog(`已从槽位 ${slot} 读取存档。`, 'system')
     return true
@@ -2421,6 +2621,13 @@ export const useGameStore = defineStore('game', () => {
     currentStoryNode, seasonName, timeOfDayName, weatherName,
     npcsInVillage, plantedLands, activeChamberVote, activePriceWar,
     pendingCargoEvents,
+    // 天气系统
+    weatherEffect, weatherForecast, forageDone, forageOffer, gatherForage,
+    // 家宅庭院
+    homesteadOwned, homesteadLastCollectDay, homesteadLastReport,
+    homesteadCanCollect, homesteadCharm,
+    isHomesteadUnlocked, buildHomestead, collectHomestead,
+    homesteadItems,
     // 育成系统
     expNeeded, effectiveMaxStamina, yieldBonusPercent, goldBonusPercent,
     fameBonusPercent, affectionBonusPercent, processingBoostPercent,

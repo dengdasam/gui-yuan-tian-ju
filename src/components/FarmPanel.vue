@@ -4,6 +4,7 @@ import { useGameStore } from '../stores/game'
 import { crops } from '../data/crops'
 import { getCropName, getCropIcon, canPlantInSeason, getPlantProgress } from '../composables/useGameHelpers'
 import { showToast } from '../composables/useSettings'
+import { WEATHER_EFFECTS } from '../data/weather'
 
 const store = useGameStore()
 const showPlant = ref(false)
@@ -80,6 +81,40 @@ const emptyLands = computed(() => store.farmLands.filter(l => !l.crop))
 const affordableActions = computed(() => Math.floor(store.player.stamina / 10))
 const batchCrops = computed(() => availableCrops())
 
+/** 今日天气对农事的影响提示 */
+const todayEffect = computed(() => store.weatherEffect)
+const todayEffectClasses = computed(() => ({
+  up: todayEffect.value.growthMod > 0 || todayEffect.value.yieldMod > 0,
+  down: todayEffect.value.growthMod < 0 || todayEffect.value.yieldMod < 0
+}))
+const forecast = computed(() =>
+  store.weatherForecast.map((w, i) => ({
+    day: i === 0 ? '今日' : i === 1 ? '明日' : '后日',
+    weather: w,
+    icon: WEATHER_EFFECTS[w].icon,
+    note: WEATHER_EFFECTS[w].growthMod > 0 ? '生长加速'
+      : WEATHER_EFFECTS[w].growthMod < 0 ? '作物受冻'
+      : WEATHER_EFFECTS[w].yieldMod > 0 ? `收获 +${WEATHER_EFFECTS[w].yieldMod}%`
+      : WEATHER_EFFECTS[w].yieldMod < 0 ? `收获 ${WEATHER_EFFECTS[w].yieldMod}%`
+      : '如常'
+  }))
+)
+
+function gather(index: number) {
+  if (store.forageDone) {
+    showToast('今日山货已采，明日再来', 'info')
+    return
+  }
+  if (store.player.stamina < 5) {
+    showToast('体力不足，歇口气再去', 'warn')
+    return
+  }
+  const r = store.gatherForage(index)
+  if (r.ok) {
+    showToast(`采得【${r.name}】×${r.qty}，消耗 5 点体力`, 'success')
+  }
+}
+
 function openBatch() {
   if (!batchCrops.value.some(c => c.id === batchCropId.value)) {
     batchCropId.value = batchCrops.value[0]?.id ?? ''
@@ -134,6 +169,46 @@ function batchPlant() {
           class="btn btn-tiny"
           @click="showExpand = !showExpand"
         >+ 开垦</button>
+      </div>
+    </div>
+
+    <!-- 天气与农事提示 -->
+    <div class="weather-strip">
+      <div class="weather-today" :class="todayEffectClasses">
+        <Icon :name="todayEffect.icon" />
+        <span class="weather-today-text">今日{{ store.date.weather }}：{{ todayEffect.proverb }}</span>
+      </div>
+      <div class="weather-forecast">
+        <span v-for="f in forecast" :key="f.day" class="forecast-item" :title="f.note">
+          <span class="forecast-day">{{ f.day }}</span>
+          <Icon :name="f.icon" :size="14" />
+          <span class="forecast-weather">{{ f.weather }}</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- 山间采集 -->
+    <div class="forage-card">
+      <div class="forage-head">
+        <span class="forage-title"><Icon name="leaf" /> 今日山货</span>
+        <span class="forage-hint" v-if="store.forageDone">今日已采</span>
+        <span class="forage-hint" v-else>每次消耗 5 体力</span>
+      </div>
+      <div class="forage-list">
+        <button
+          v-for="(o, i) in store.forageOffer"
+          :key="o.itemId"
+          class="forage-btn"
+          :disabled="store.forageDone || store.player.stamina < 5"
+          @click="gather(i)"
+        >
+          <span class="forage-icon"><Icon :name="o.icon" /></span>
+          <span class="forage-body">
+            <span class="forage-name">{{ o.name }} ×{{ o.qty }}</span>
+            <span class="forage-sub">{{ o.note || '可送礼或直接出售' }}</span>
+          </span>
+          <span class="forage-action">{{ store.forageDone ? '已采' : '去采' }}</span>
+        </button>
       </div>
     </div>
 
@@ -532,5 +607,137 @@ function batchPlant() {
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   border-radius: 4px;
+}
+
+/* 天气与农事提示 */
+.weather-strip {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.weather-today {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+.weather-today.up { color: var(--green); }
+.weather-today.down { color: var(--red); }
+.weather-today-text { flex: 1; }
+.weather-forecast {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.forecast-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--bg-paper);
+  border: 1px solid var(--border-light);
+  border-radius: 4px;
+  cursor: default;
+}
+.forecast-day { color: var(--text-muted); }
+.forecast-weather { color: var(--ink); }
+
+/* 山间采集 */
+.forage-card {
+  margin-bottom: 8px;
+  padding: 8px 10px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+}
+.forage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.forage-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.forage-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.forage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.forage-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  text-align: left;
+  font-family: var(--font-body);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.forage-btn:hover:not(:disabled) {
+  border-color: var(--gold-light);
+  background: var(--bg-elevated);
+}
+.forage-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.forage-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--bg-paper);
+  border: 1px solid var(--border-light);
+  border-radius: 50%;
+  color: var(--green);
+}
+.forage-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.forage-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.forage-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.forage-action {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--gold);
 }
 </style>

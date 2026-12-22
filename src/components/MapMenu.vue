@@ -11,6 +11,7 @@ function badgeFor(key: PanelKey): number {
   if (key === 'quest') return store.questNotifications.length
   if (key === 'achievement') return store.achievementState.notificationQueue.filter(n => !n.read).length
   if (key === 'character') return store.player.skillPoints + store.player.attributePoints
+  if (key === 'homestead') return store.homesteadCanCollect ? 1 : 0
   return 0
 }
 

@@ -1,5 +1,5 @@
 export type PanelKey =
-  | 'farm' | 'processing'
+  | 'farm' | 'processing' | 'homestead'
   | 'market' | 'npc'
   | 'inventory' | 'quest' | 'achievement' | 'character'
 
@@ -24,7 +24,8 @@ export const PANEL_GROUPS: PanelGroup[] = [
     icon: 'grain',
     panels: [
       { key: 'farm', label: '田地', icon: 'sprout', desc: '播种、收获、开垦' },
-      { key: 'processing', label: '加工', icon: 'hammer', desc: '作坊与工坊' }
+      { key: 'processing', label: '加工', icon: 'hammer', desc: '作坊与工坊' },
+      { key: 'homestead', label: '家宅', icon: 'village', desc: '庭院装饰与每日产出' }
     ]
   },
   {

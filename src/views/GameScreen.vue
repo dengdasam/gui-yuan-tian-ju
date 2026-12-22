@@ -14,6 +14,7 @@ import SeasonalEventDialog from '../components/SeasonalEventDialog.vue'
 import SaveDialog from '../components/SaveDialog.vue'
 import MiniGameHub from '../components/MiniGameHub.vue'
 import ProcessingPanel from '../components/ProcessingPanel.vue'
+import HomesteadPanel from '../components/HomesteadPanel.vue'
 import QuestJournal from '../components/QuestJournal.vue'
 import AchievementPanel from '../components/AchievementPanel.vue'
 import CharacterPanel from '../components/CharacterPanel.vue'
@@ -64,6 +65,7 @@ function badgeFor(key: PanelKey): number {
   if (key === 'quest') return store.questNotifications.length
   if (key === 'achievement') return store.achievementState.notificationQueue.filter(n => !n.read).length
   if (key === 'character') return store.player.skillPoints + store.player.attributePoints
+  if (key === 'homestead') return store.homesteadCanCollect ? 1 : 0
   return 0
 }
 
@@ -165,6 +167,7 @@ function doRest() {
           <NPCPanel v-if="activeRightTab === 'npc'" />
           <InventoryPanel v-if="activeRightTab === 'inventory'" />
           <ProcessingPanel v-if="activeRightTab === 'processing'" />
+          <HomesteadPanel v-if="activeRightTab === 'homestead'" />
           <QuestJournal v-if="activeRightTab === 'quest'" />
           <AchievementPanel v-if="activeRightTab === 'achievement'" />
           <CharacterPanel v-if="activeRightTab === 'character'" />
