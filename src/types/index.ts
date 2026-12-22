@@ -17,6 +17,13 @@ export interface GameDate {
 }
 
 // ---- 玩家 ----
+export interface PlayerAttributes {
+  physique: number      // 体魄：影响体力上限与农活消耗
+  intellect: number     // 智谋：影响商战与技能经验
+  charm: number         // 人脉：影响好感获取
+  craft: number         // 手艺：影响加工与产量
+}
+
 export interface Player {
   name: string
   gold: number          // 铜钱
@@ -26,6 +33,12 @@ export interface Player {
   farmLevel: number     // 田地等级
   skills: Skill[]
   inventory: InventoryItem[]
+  // 育成系统
+  level: number         // 玩家等级
+  exp: number           // 当前等级经验
+  skillPoints: number   // 可用技能点
+  attributePoints: number // 可用属性点
+  attributes: PlayerAttributes
   // 商战相关
   chamberRole: 'none' | 'member' | 'elder' | 'chairman'
   businessReputation: number  // 商业信誉 0-100
@@ -38,6 +51,24 @@ export interface Skill {
   name: string
   level: number
   exp: number
+}
+
+export type SkillCategory = '农耕' | '商道' | '手艺'
+
+export interface SkillNode {
+  id: string
+  name: string
+  category: SkillCategory
+  description: string
+  icon: string
+  maxLevel: number
+  costPerLevel: number      // 每级消耗技能点
+  requireSkillId?: string   // 前置技能
+  requireSkillLevel?: number
+  minPlayerLevel: number
+  effectType: 'yield_boost' | 'gold_boost' | 'stamina_boost' | 'fame_boost' | 'affection_boost' | 'processing_boost'
+  effectPerLevel: number    // 每级效果数值（百分比或固定值）
+  effectLabel: string
 }
 
 // ---- 作物与经营 ----
@@ -387,7 +418,7 @@ export interface GameLogEntry {
 }
 
 // ---- 小游戏系统 ----
-export type MiniGameType = 'gomoku' | null
+export type MiniGameType = 'gomoku' | 'go' | 'rps' | 'archery' | null
 export type GomokuStone = 0 | 1 | 2  // 0=空, 1=黑(玩家), 2=白(AI)
 export type GomokuStatus = 'playing' | 'player_win' | 'ai_win' | 'draw'
 
@@ -407,11 +438,52 @@ export interface GomokuState {
   lastMove: { row: number; col: number } | null
 }
 
+// 围棋（9路吃子简化版）
+export interface GoState {
+  board: GomokuStone[][]     // 9×9，1=黑(玩家), 2=白(AI)
+  currentPlayer: 1 | 2
+  status: GomokuStatus
+  moveHistory: GomokuMove[]
+  captures: { player: number; ai: number }
+  playerScore: number
+  aiScore: number
+  lastMove: { row: number; col: number } | null
+  koniCount: number          // 连续虚手次数
+}
+
+// 猜拳
+export type RpsHand = 'rock' | 'scissors' | 'paper'
+export interface RpsState {
+  round: number              // 当前回合 1-5
+  maxRounds: number
+  playerWins: number
+  aiWins: number
+  draws: number
+  playerHand: RpsHand | null
+  aiHand: RpsHand | null
+  lastResult: 'win' | 'lose' | 'draw' | null
+  status: GomokuStatus
+}
+
+// 射箭
+export interface ArcheryState {
+  round: number              // 当前箭数 1-5
+  maxRounds: number
+  scores: number[]           // 每箭环数 1-10
+  totalScore: number
+  aimOffset: number          // 准星偏移 -50~50
+  status: GomokuStatus
+  lastHit: number | null
+}
+
 export interface MiniGameSession {
   active: boolean
   gameType: MiniGameType
   opponentNpcId: string | null
   gomoku: GomokuState | null
+  go: GoState | null
+  rps: RpsState | null
+  archery: ArcheryState | null
 }
 
 // ---- 加工坊系统 ----

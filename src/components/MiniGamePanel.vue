@@ -63,6 +63,7 @@ function applyReward(outcome: 'win' | 'lose' | 'draw') {
   if (outcome === 'win') {
     store.applyEffect({ type: 'affection', target: npcId, value: 5 })
     store.applyEffect({ type: 'gold', value: 20 })
+    store.gainExp(20, `与${getNpcName(npcId)}对弈五子棋获胜`)
     store.addLog(`与${getNpcName(npcId)}对弈获胜！好感+5，铜钱+20`, 'action')
   }
 }

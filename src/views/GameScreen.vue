@@ -10,14 +10,15 @@ import InventoryPanel from '../components/InventoryPanel.vue'
 import StatusBar from '../components/StatusBar.vue'
 import SeasonalEventDialog from '../components/SeasonalEventDialog.vue'
 import SaveDialog from '../components/SaveDialog.vue'
-import MiniGamePanel from '../components/MiniGamePanel.vue'
+import MiniGameHub from '../components/MiniGameHub.vue'
 import ProcessingPanel from '../components/ProcessingPanel.vue'
 import QuestJournal from '../components/QuestJournal.vue'
 import AchievementPanel from '../components/AchievementPanel.vue'
+import CharacterPanel from '../components/CharacterPanel.vue'
 
 const store = useGameStore()
 const showSaveDialog = ref(false)
-const activeRightTab = ref<'farm' | 'market' | 'npc' | 'inventory' | 'processing' | 'quest' | 'achievement'>('farm')
+const activeRightTab = ref<'farm' | 'market' | 'npc' | 'inventory' | 'processing' | 'quest' | 'achievement' | 'character'>('farm')
 </script>
 
 <template>
@@ -84,6 +85,16 @@ const activeRightTab = ref<'farm' | 'market' | 'npc' | 'inventory' | 'processing
               {{ store.achievementState.notificationQueue.filter(n => !n.read).length }}
             </span>
           </button>
+          <button
+            class="quick-tab character-tab"
+            :class="{ active: activeRightTab === 'character' }"
+            @click="activeRightTab = 'character'"
+          >
+            🧑 角色
+            <span v-if="store.player.skillPoints + store.player.attributePoints > 0" class="achievement-badge">
+              {{ store.player.skillPoints + store.player.attributePoints }}
+            </span>
+          </button>
         </div>
 
         <div class="panel-content">
@@ -94,6 +105,7 @@ const activeRightTab = ref<'farm' | 'market' | 'npc' | 'inventory' | 'processing
           <ProcessingPanel v-if="activeRightTab === 'processing'" />
           <QuestJournal v-if="activeRightTab === 'quest'" />
           <AchievementPanel v-if="activeRightTab === 'achievement'" />
+          <CharacterPanel v-if="activeRightTab === 'character'" />
         </div>
       </div>
     </div>
@@ -102,8 +114,8 @@ const activeRightTab = ref<'farm' | 'market' | 'npc' | 'inventory' | 'processing
     <SeasonalEventDialog />
     <!-- 存档弹窗 -->
     <SaveDialog :show="showSaveDialog" @close="showSaveDialog = false" />
-    <!-- 小游戏弹窗 -->
-    <MiniGamePanel :show="store.miniGameSession.active" @close="store.endMiniGame()" />
+    <!-- 小游戏弹窗（五子棋/围棋/猜拳/射箭） -->
+    <MiniGameHub :show="store.miniGameSession.active" @close="store.endMiniGame()" />
   </div>
 </template>
 

@@ -9,12 +9,12 @@ const showQuest = ref(false)
 const showGiftPicker = ref(false)
 
 function canChallenge(npcId: string): boolean {
-  // 只有特定 NPC 可以对弈（老陈、马刀头、李明）
-  return ['laochen', 'madaotou', 'liming'].includes(npcId) && store.npcs.find(n => n.id === npcId)?.met
+  // 所有已结识的 NPC 都可邀约闲戏
+  return !!store.npcs.find(n => n.id === npcId)?.met
 }
 
 function challenge(npcId: string) {
-  store.challengeNPC(npcId, 'gomoku')
+  store.challengeNPC(npcId)
   selectedNPC.value = null
   npcDialogue.value = ''
   showGiftPicker.value = false
@@ -116,8 +116,8 @@ function isPreferred(itemId: string, npcId: string): boolean {
                   v-if="canChallenge(npc.id)"
                   class="challenge-inline-btn"
                   @click.stop="challenge(npc.id)"
-                  title="对弈五子棋"
-                >♟️</button>
+                  title="村中闲戏（五子棋/围棋/猜拳/射箭）"
+                >🎲</button>
               </div>
             </div>
           </div>

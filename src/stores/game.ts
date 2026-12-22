@@ -4,10 +4,10 @@ import type {
   GameState, Player, GameDate, FarmLand, NPC, MarketPrice,
   Competitor, TimeOfDay, Weather, Season, Crop, InventoryItem,
   ChamberVote, ChamberVoter, PriceWar, PriceWarParticipant,
-  CargoEvent, HostileAction, SeasonalEvent, MiniGameSession,
+  CargoEvent, HostileAction, SeasonalEvent, MiniGameSession, MiniGameType,
   ProcessingState, ShopState, ShopItemEffect,
   QuestJournalEntry, DailyQuest, QuestNotification,
-  AchievementState
+  AchievementState, PlayerAttributes
 } from '../types'
 import { storyNodes, chapters } from '../data/story'
 import { npcs as initialNPCs } from '../data/npcs'
@@ -23,6 +23,7 @@ import {
   getEpicStageDialogue, getEpicStageEffects, getEpicStageRequirement
 } from '../data/epic-quest'
 import { achievements, titles } from '../data/achievements'
+import { skillNodes, defaultAttributes, expForNextLevel, getSkillNode } from '../data/skills'
 
 export const useGameStore = defineStore('game', () => {
   // ========== 状态 ==========
@@ -50,6 +51,11 @@ export const useGameStore = defineStore('game', () => {
     farmLevel: 1,
     skills: [],
     inventory: [],
+    level: 1,
+    exp: 0,
+    skillPoints: 1,
+    attributePoints: 0,
+    attributes: { ...defaultAttributes },
     chamberRole: 'none',
     businessReputation: 0,
     marketShare: 5,
@@ -99,6 +105,9 @@ export const useGameStore = defineStore('game', () => {
     gameType: null,
     opponentNpcId: null,
     gomoku: null,
+    go: null,
+    rps: null,
+    archery: null,
   })
 
   // 加工坊
@@ -170,6 +179,36 @@ export const useGameStore = defineStore('game', () => {
     cargoEvents.value.filter(c => c.status === 'preparing' || c.status === 'in_transit')
   )
 
+  // ---- 育成系统计算属性 ----
+  const expNeeded = computed(() => expForNextLevel(player.value.level))
+
+  function getSkillLevel(skillId: string): number {
+    return player.value.skills.find(s => s.id === skillId)?.level || 0
+  }
+
+  /** 汇总称号 + 技能 + 属性对某类效果的加成 */
+  function getBonus(type: 'yield_boost' | 'gold_boost' | 'stamina_boost' | 'fame_boost' | 'affection_boost' | 'processing_boost'): number {
+    let total = 0
+    const titleEffect = getCurrentTitleEffect()
+    if (titleEffect && titleEffect.type === type) total += titleEffect.value
+    skillNodes.forEach(node => {
+      if (node.effectType === type) total += getSkillLevel(node.id) * node.effectPerLevel
+    })
+    const attrs = player.value.attributes
+    if (type === 'stamina_boost') total += attrs.physique * 5
+    if (type === 'yield_boost') total += attrs.craft * 2
+    if (type === 'affection_boost') total += attrs.charm * 3
+    if (type === 'processing_boost') total += attrs.craft * 3
+    return total
+  }
+
+  const effectiveMaxStamina = computed(() => player.value.maxStamina + getBonus('stamina_boost'))
+  const yieldBonusPercent = computed(() => getBonus('yield_boost'))
+  const goldBonusPercent = computed(() => getBonus('gold_boost'))
+  const fameBonusPercent = computed(() => getBonus('fame_boost'))
+  const affectionBonusPercent = computed(() => getBonus('affection_boost'))
+  const processingBoostPercent = computed(() => Math.min(60, getBonus('processing_boost')))
+
   // ========== 方法 ==========
 
   // ---- 时间推进 ----
@@ -192,14 +231,24 @@ export const useGameStore = defineStore('game', () => {
       date.value.year += 1
     }
 
-    // 随机天气
-    const weathers: Weather[] = ['晴', '晴', '晴', '阴', '小雨']
-    if (date.value.season === '冬') weathers.push('雪')
+    // 时段轮转（清晨→上午→午后→傍晚→深夜→次日清晨）
+    const timeOrder: TimeOfDay[] = ['清晨', '上午', '午后', '傍晚', '深夜']
+    const tIdx = timeOrder.indexOf(date.value.timeOfDay)
+    date.value.timeOfDay = timeOrder[(tIdx + 1) % timeOrder.length]
+
+    // 按季节加权随机天气（含大雨）
+    const weatherPool: Record<Season, Weather[]> = {
+      春: ['晴', '晴', '晴', '阴', '小雨', '小雨'],
+      夏: ['晴', '晴', '晴', '阴', '小雨', '大雨'],
+      秋: ['晴', '晴', '阴', '阴', '小雨'],
+      冬: ['晴', '阴', '小雨', '雪', '雪']
+    }
+    const weathers = weatherPool[date.value.season]
     date.value.weather = weathers[Math.floor(Math.random() * weathers.length)]
 
     // 体力恢复
     player.value.stamina = Math.min(
-      player.value.maxStamina,
+      effectiveMaxStamina.value,
       player.value.stamina + 10
     )
 
@@ -335,12 +384,19 @@ export const useGameStore = defineStore('game', () => {
     const mp = market.value.find(m => m.cropId === land.crop)
     const price = mp ? mp.price : crop.baseSellPrice
 
-    // 应用产量加成
+    // 应用产量加成（工具 + 称号/技能/属性）
     let actualYield = crop.yield
+    let bonusPct = yieldBonusPercent.value
     if (land.yieldBoost > 0) {
-      actualYield = Math.floor(crop.yield * (1 + land.yieldBoost / 100))
+      bonusPct += land.yieldBoost
       addLog(`金镰刀加成！产量 +${land.yieldBoost}%`, 'system')
       land.yieldBoost = 0
+    }
+    if (bonusPct > 0) {
+      actualYield = Math.floor(crop.yield * (1 + bonusPct / 100))
+      if (yieldBonusPercent.value > 0) {
+        addLog(`称号/技能/属性加成：产量 +${yieldBonusPercent.value}%`, 'system')
+      }
     }
 
     const existItem = player.value.inventory.find(i => i.itemId === land.crop)
@@ -384,6 +440,7 @@ export const useGameStore = defineStore('game', () => {
     if (land.quality >= 90) {
       perfectHarvestCount.value += 1
     }
+    gainExp(18, `收获【${crop.name}】`)
     checkAchievements()
 
     return true
@@ -422,12 +479,14 @@ export const useGameStore = defineStore('game', () => {
     if (!item || item.quantity < quantity) return false
 
     const mp = market.value.find(m => m.cropId === itemId)
-    const price = mp ? mp.price : 10
+    const basePrice = mp ? mp.price : 10
+    const bonusPct = goldBonusPercent.value
+    const price = Math.max(1, Math.round(basePrice * (1 + bonusPct / 100)))
     const total = price * quantity
 
     item.quantity -= quantity
     player.value.gold += total
-    addLog(`出售了【${item.name}】×${quantity}，获得 ${total} 文铜钱。`, 'action')
+    addLog(`出售了【${item.name}】×${quantity}，获得 ${total} 文铜钱${bonusPct > 0 ? `（议价/称号加成 +${bonusPct}%）` : ''}。`, 'action')
 
     player.value.inventory = player.value.inventory.filter(i => i.quantity > 0)
 
@@ -444,6 +503,7 @@ export const useGameStore = defineStore('game', () => {
     if (total > singleSellValue.value) {
       singleSellValue.value = total
     }
+    gainExp(Math.min(30, Math.max(4, Math.floor(total / 12))), `出售【${item.name}】`)
     checkAchievements()
 
     return true
@@ -638,7 +698,7 @@ export const useGameStore = defineStore('game', () => {
         break
 
       case 'stamina_restore':
-        player.value.stamina = Math.min(player.value.maxStamina, player.value.stamina + effect.value)
+        player.value.stamina = Math.min(effectiveMaxStamina.value, player.value.stamina + effect.value)
         addLog(`使用【${shopItem.name}】，体力恢复${effect.value}点。`, 'action')
         break
 
@@ -846,10 +906,10 @@ export const useGameStore = defineStore('game', () => {
         player.value.gold += achievement.reward.gold
       }
       if (achievement.reward.fame) {
-        player.value.fame += achievement.reward.fame
+        player.value.fame += Math.round(achievement.reward.fame * (1 + fameBonusPercent.value / 100))
       }
       if (achievement.reward.stamina) {
-        player.value.stamina = Math.min(player.value.maxStamina, player.value.stamina + achievement.reward.stamina)
+        player.value.stamina = Math.min(effectiveMaxStamina.value, player.value.stamina + achievement.reward.stamina)
       }
       if (achievement.reward.itemId) {
         // 添加物品到背包
@@ -873,6 +933,7 @@ export const useGameStore = defineStore('game', () => {
     if (!title || !title.unlocked) return false
     
     achievementState.value.currentTitleId = titleId
+    player.value.stamina = Math.min(effectiveMaxStamina.value, player.value.stamina)
     addLog(`装备称号：【${title.name}】`, 'system')
     return true
   }
@@ -888,6 +949,70 @@ export const useGameStore = defineStore('game', () => {
     if (!achievementState.value.currentTitleId) return null
     const title = titles.find(t => t.id === achievementState.value.currentTitleId)
     return title?.effect || null
+  }
+
+  /** 获取经验（按智谋加成，自动升级） */
+  function gainExp(baseAmount: number, reason?: string) {
+    const bonus = 1 + player.value.attributes.intellect * 0.05
+    player.value.exp += Math.round(baseAmount * bonus)
+    let leveled = 0
+    while (player.value.exp >= expForNextLevel(player.value.level)) {
+      player.value.exp -= expForNextLevel(player.value.level)
+      player.value.level += 1
+      player.value.skillPoints += 2
+      player.value.attributePoints += 1
+      leveled += 1
+    }
+    if (leveled > 0) {
+      player.value.stamina = Math.min(effectiveMaxStamina.value, player.value.stamina + 20)
+      addLog(`✨ 修为精进，升至 ${player.value.level} 级！获得技能点 +${leveled * 2}、属性点 +${leveled}`, 'system')
+      if (reason) addLog(`　（${reason}）`, 'system')
+      checkAchievements()
+    }
+  }
+
+  /** 分配属性点 */
+  function upgradeAttribute(key: keyof PlayerAttributes): boolean {
+    if (player.value.attributePoints < 1) return false
+    player.value.attributePoints -= 1
+    player.value.attributes[key] += 1
+    if (key === 'physique') {
+      player.value.stamina = Math.min(effectiveMaxStamina.value, player.value.stamina + 5)
+    }
+    addLog(`属性提升：${({ physique: '体魄', intellect: '智谋', charm: '人脉', craft: '手艺' } as Record<string, string>)[key]} +1`, 'system')
+    return true
+  }
+
+  /** 检查技能是否可升级，返回不可升级原因 */
+  function getSkillUpgradeBlock(skillId: string): string | null {
+    const node = getSkillNode(skillId)
+    if (!node) return '技能不存在'
+    const current = getSkillLevel(skillId)
+    if (current >= node.maxLevel) return '已满级'
+    if (player.value.level < node.minPlayerLevel) return `需等级 ${node.minPlayerLevel}`
+    if (player.value.skillPoints < node.costPerLevel) return '技能点不足'
+    if (node.requireSkillId && getSkillLevel(node.requireSkillId) < (node.requireSkillLevel || 1)) {
+      return `需前置【${getSkillNode(node.requireSkillId)?.name || node.requireSkillId}】${node.requireSkillLevel || 1}级`
+    }
+    return null
+  }
+
+  /** 升级技能 */
+  function upgradeSkill(skillId: string): boolean {
+    const node = getSkillNode(skillId)
+    if (!node || getSkillUpgradeBlock(skillId)) return false
+    player.value.skillPoints -= node.costPerLevel
+    const existing = player.value.skills.find(s => s.id === skillId)
+    if (existing) {
+      existing.level += 1
+    } else {
+      player.value.skills.push({ id: skillId, name: node.name, level: 1, exp: 0 })
+    }
+    if (node.effectType === 'stamina_boost') {
+      player.value.stamina = Math.min(effectiveMaxStamina.value, player.value.stamina + node.effectPerLevel)
+    }
+    addLog(`习得/精进【${node.name}】，当前 ${getSkillLevel(skillId)} 级。`, 'system')
+    return true
   }
 
   /** 读取成就通知 */
@@ -935,6 +1060,7 @@ export const useGameStore = defineStore('game', () => {
     
     // 成就追踪：完成任务数
     completedQuestCount.value += 1
+    gainExp(35, `完成任务【${entry.title}】`)
     checkAchievements()
   }
 
@@ -1133,6 +1259,7 @@ export const useGameStore = defineStore('game', () => {
     if (date.value.timeOfDay === '深夜') {
       nightActionCount.value += 1
     }
+    gainExp(8, `与【${npc.name}】交谈`)
     checkAchievements()
 
     const dialogues = npc.dailyDialogues
@@ -1152,13 +1279,15 @@ export const useGameStore = defineStore('game', () => {
     const liked = npc.giftPreferences.some(pref =>
       itemId.includes(pref.replace('_seed', ''))
     )
-    const affectionChange = liked ? 10 : 3
+    const baseAffection = liked ? 10 : 3
+    const affectionChange = Math.round(baseAffection * (1 + affectionBonusPercent.value / 100))
 
     npc.affection = Math.min(100, npc.affection + affectionChange)
     addLog(`送给【${npc.name}】${item.name}。${liked ? '对方很喜欢！' : '对方收下了。'}好感度+${affectionChange}`, 'action')
 
     // 成就追踪：送礼
     giftCount.value += 1
+    gainExp(10, `赠礼【${item.name}】`)
     checkAchievements()
 
     // 检查支线触发
@@ -1312,16 +1441,21 @@ export const useGameStore = defineStore('game', () => {
         player.value.gold += effect.value
         break
       case 'stamina':
-        player.value.stamina = Math.min(player.value.maxStamina, player.value.stamina + effect.value)
+        player.value.stamina = Math.min(effectiveMaxStamina.value, player.value.stamina + effect.value)
         break
       case 'affection':
         if (effect.target) {
           const npc = npcs.value.find(n => n.id === effect.target)
-          if (npc) npc.affection = Math.min(100, Math.max(-100, npc.affection + effect.value))
+          const gain = effect.value > 0
+            ? Math.round(effect.value * (1 + affectionBonusPercent.value / 100))
+            : effect.value
+          if (npc) npc.affection = Math.min(100, Math.max(-100, npc.affection + gain))
         }
         break
       case 'fame':
-        player.value.fame += effect.value
+        player.value.fame += effect.value > 0
+          ? Math.round(effect.value * (1 + fameBonusPercent.value / 100))
+          : effect.value
         break
       case 'business_rep':
         player.value.businessReputation += effect.value
@@ -1744,14 +1878,25 @@ export const useGameStore = defineStore('game', () => {
   }
 
   // ========== 小游戏 ==========
-  function challengeNPC(npcId: string, gameType: 'gomoku') {
+  function challengeNPC(npcId: string, gameType: MiniGameType = null) {
     miniGameSession.value = {
       active: true,
       gameType,
       opponentNpcId: npcId,
       gomoku: null,
+      go: null,
+      rps: null,
+      archery: null,
     }
-    addLog(`向${getNPCName(npcId)}发起对弈邀请。`, 'action')
+    if (gameType) addLog(`向${getNPCName(npcId)}发起小游戏邀约。`, 'action')
+  }
+
+  function selectMiniGame(gameType: Exclude<MiniGameType, null>) {
+    miniGameSession.value.gameType = gameType
+    const names: Record<string, string> = {
+      gomoku: '五子棋', go: '围棋', rps: '猜拳', archery: '射箭'
+    }
+    addLog(`与${getNPCName(miniGameSession.value.opponentNpcId || '')}开始「${names[gameType]}」。`, 'action')
   }
 
   function endMiniGame() {
@@ -1760,6 +1905,9 @@ export const useGameStore = defineStore('game', () => {
       gameType: null,
       opponentNpcId: null,
       gomoku: null,
+      go: null,
+      rps: null,
+      archery: null,
     }
   }
 
@@ -1770,10 +1918,12 @@ export const useGameStore = defineStore('game', () => {
       const recipe = processingRecipes.find(r => r.id === slot.recipeId)
       if (!recipe) return
       const elapsed = totalDays.value - slot.startDay
-      slot.progress = Math.min(100, Math.round((elapsed / recipe.processDays) * 100))
+      const effectiveDays = Math.max(1, recipe.processDays * (1 - processingBoostPercent.value / 100))
+      slot.progress = Math.min(100, Math.round((elapsed / effectiveDays) * 100))
       if (slot.progress >= 100) {
         slot.status = 'done'
         addLog(`【${recipe.outputName}】加工完成！`, 'action')
+        gainExp(12, `加工【${recipe.outputName}】`)
       }
     })
   }
@@ -1935,6 +2085,11 @@ export const useGameStore = defineStore('game', () => {
       farmLevel: 1,
       skills: [],
       inventory: [],
+      level: 1,
+      exp: 0,
+      skillPoints: 1,
+      attributePoints: 0,
+      attributes: { ...defaultAttributes },
       chamberRole: 'none',
       businessReputation: 0,
       marketShare: 5,
@@ -2135,6 +2290,13 @@ export const useGameStore = defineStore('game', () => {
     log.value = data.log
     date.value = data.date
     player.value = data.player
+    // 育成系统兼容旧存档
+    if (player.value.level === undefined) player.value.level = 1
+    if (player.value.exp === undefined) player.value.exp = 0
+    if (player.value.skillPoints === undefined) player.value.skillPoints = 1
+    if (player.value.attributePoints === undefined) player.value.attributePoints = 0
+    if (!player.value.attributes) player.value.attributes = { ...defaultAttributes }
+    if (!player.value.skills) player.value.skills = []
     farmLands.value = data.farmLands
     npcs.value = data.npcs
     market.value = data.market
@@ -2227,6 +2389,10 @@ export const useGameStore = defineStore('game', () => {
     currentStoryNode, seasonName, timeOfDayName, weatherName,
     npcsInVillage, plantedLands, activeChamberVote, activePriceWar,
     pendingCargoEvents,
+    // 育成系统
+    expNeeded, effectiveMaxStamina, yieldBonusPercent, goldBonusPercent,
+    fameBonusPercent, affectionBonusPercent, processingBoostPercent,
+    getSkillLevel, getBonus, gainExp, upgradeAttribute, upgradeSkill, getSkillUpgradeBlock,
     // actions
     advanceTime, plantCrop, harvestCrop, expandLand, sellItem, buySeed,
     buyShopItem, useShopItem, getAvailableShopItems,
@@ -2246,7 +2412,7 @@ export const useGameStore = defineStore('game', () => {
     // seasonal
     checkSeasonalEvent, completeSeasonalEvent, skipSeasonalEvent,
     // mini-game
-    challengeNPC, endMiniGame,
+    challengeNPC, selectMiniGame, endMiniGame,
     // processing
     startProcessing, claimProcessed, upgradeProcessingSlot,
   }
