@@ -12,7 +12,7 @@ export const shopItems: ShopItem[] = [
     description: '春/秋可种，15天成熟，亩产5斤。面食之本。',
     category: '种子',
     basePrice: 20,
-    icon: '🌾',
+    icon: 'grain',
     stock: -1,
     maxStock: -1
   },
@@ -22,7 +22,7 @@ export const shopItems: ShopItem[] = [
     description: '夏/秋可种，20天成熟，亩产6斤。江南主食。',
     category: '种子',
     basePrice: 30,
-    icon: '🌿',
+    icon: 'herb',
     stock: -1,
     maxStock: -1
   },
@@ -32,7 +32,7 @@ export const shopItems: ShopItem[] = [
     description: '春/夏可种，12天成熟，亩产7斤。粗粮之王。',
     category: '种子',
     basePrice: 25,
-    icon: '🌽',
+    icon: 'corn',
     stock: -1,
     maxStock: -1
   },
@@ -42,7 +42,7 @@ export const shopItems: ShopItem[] = [
     description: '秋/冬可种，10天成熟，亩产8斤。家常蔬菜。',
     category: '种子',
     basePrice: 15,
-    icon: '🥬',
+    icon: 'cabbage',
     stock: -1,
     maxStock: -1
   },
@@ -52,7 +52,7 @@ export const shopItems: ShopItem[] = [
     description: '春/秋可种，18天成熟，亩产10斤。耐储存。',
     category: '种子',
     basePrice: 18,
-    icon: '🥔',
+    icon: 'potato',
     stock: -1,
     maxStock: -1
   },
@@ -62,7 +62,7 @@ export const shopItems: ShopItem[] = [
     description: '全年可种，25天成熟，亩产3斤。高档商品。',
     category: '种子',
     basePrice: 50,
-    icon: '🍃',
+    icon: 'leaf',
     stock: -1,
     maxStock: -1
   },
@@ -72,7 +72,7 @@ export const shopItems: ShopItem[] = [
     description: '全年可种，30天成熟，亩产1斤。名贵药材。',
     category: '种子',
     basePrice: 80,
-    icon: '🌱',
+    icon: 'sprout',
     stock: -1,
     maxStock: -1
   },
@@ -82,7 +82,7 @@ export const shopItems: ShopItem[] = [
     description: '春/夏可种，22天成熟，亩产4斤。可酿酒。',
     category: '种子',
     basePrice: 45,
-    icon: '🍇',
+    icon: 'grape',
     stock: -1,
     maxStock: -1
   },
@@ -94,7 +94,7 @@ export const shopItems: ShopItem[] = [
     description: '施用后作物生长加速2天。一袋可用一块田。',
     category: '肥料',
     basePrice: 50,
-    icon: '🟤',
+    icon: 'soil',
     stock: 10,
     maxStock: 10,
     effect: { type: 'fertilize', value: 2 }
@@ -105,7 +105,7 @@ export const shopItems: ShopItem[] = [
     description: '施用后作物生长加速4天。道家炼丹术改良配方。',
     category: '肥料',
     basePrice: 100,
-    icon: '🟫',
+    icon: 'wood',
     stock: 5,
     maxStock: 5,
     effect: { type: 'fertilize', value: 4 },
@@ -117,7 +117,7 @@ export const shopItems: ShopItem[] = [
     description: '作物收获后土壤增肥，品质+10。环保又省钱。',
     category: '肥料',
     basePrice: 30,
-    icon: '🍂',
+    icon: 'autumn-leaf',
     stock: 8,
     maxStock: 8,
     effect: { type: 'fertilize', value: 0 }
@@ -130,7 +130,7 @@ export const shopItems: ShopItem[] = [
     description: '自动浇水7天，省去每日浇水之劳。',
     category: '工具',
     basePrice: 200,
-    icon: '🎋',
+    icon: 'bamboo',
     stock: 3,
     maxStock: 3,
     effect: { type: 'auto_water', value: 7, duration: 7 }
@@ -141,7 +141,7 @@ export const shopItems: ShopItem[] = [
     description: '收获产量+50%。一次使用，专割一田。',
     category: '工具',
     basePrice: 150,
-    icon: '🔪',
+    icon: 'knife',
     stock: 2,
     maxStock: 2,
     effect: { type: 'yield_boost', value: 50 },
@@ -153,7 +153,7 @@ export const shopItems: ShopItem[] = [
     description: '恢复30点体力。云娘亲手调配的方子。',
     category: '工具',
     basePrice: 80,
-    icon: '🧪',
+    icon: 'flask',
     stock: 3,
     maxStock: 3,
     effect: { type: 'stamina_restore', value: 30 }
@@ -166,7 +166,7 @@ export const shopItems: ShopItem[] = [
     description: '保护作物免受鸟雀啄食。减少意外损失。',
     category: '杂货',
     basePrice: 60,
-    icon: '🪢',
+    icon: 'rope',
     stock: 5,
     maxStock: 5
   },
@@ -176,7 +176,7 @@ export const shopItems: ShopItem[] = [
     description: '点燃后驱赶害虫，作物品质+5。',
     category: '杂货',
     basePrice: 40,
-    icon: '🕯️',
+    icon: 'candle',
     stock: 6,
     maxStock: 6,
     seasonal: '夏'
@@ -187,7 +187,7 @@ export const shopItems: ShopItem[] = [
     description: '冬季覆盖作物，防冻保产。',
     category: '杂货',
     basePrice: 45,
-    icon: '🪹',
+    icon: 'nest',
     stock: 6,
     maxStock: 6,
     seasonal: '冬'
@@ -198,7 +198,7 @@ export const shopItems: ShopItem[] = [
     description: '中秋送礼佳品，送云娘好感+15。仅中秋期间有售。',
     category: '杂货',
     basePrice: 100,
-    icon: '🥮',
+    icon: 'mooncake',
     stock: 3,
     maxStock: 3,
     isLimited: true
@@ -209,7 +209,7 @@ export const shopItems: ShopItem[] = [
     description: '过年喜庆用，送小荷好感+10。仅年关期间有售。',
     category: '杂货',
     basePrice: 80,
-    icon: '🧨',
+    icon: 'firecracker',
     stock: 5,
     maxStock: 5,
     isLimited: true
@@ -220,7 +220,7 @@ export const shopItems: ShopItem[] = [
     description: '桃源村自酿米酒，送老陈好感+8。',
     category: '杂货',
     basePrice: 60,
-    icon: '🍶',
+    icon: 'wine',
     stock: 8,
     maxStock: 8
   }

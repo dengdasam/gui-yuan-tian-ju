@@ -29,7 +29,7 @@ const expPercent = computed(() =>
 
 <template>
   <div class="character-panel panel">
-    <h3 class="panel-title">🧑 角色育成</h3>
+    <h3 class="panel-title"><Icon name="person" /> 角色育成</h3>
 
     <!-- 等级与经验 -->
     <div class="level-card">
@@ -53,16 +53,16 @@ const expPercent = computed(() =>
 
     <!-- 称号与加成总览 -->
     <div class="section-block">
-      <div class="section-title">👑 当前称号与生效加成</div>
+      <div class="section-title"><Icon name="crown" /> 当前称号与生效加成</div>
       <div class="title-banner" v-if="currentTitle">
-        <span class="title-icon">{{ currentTitle.icon }}</span>
+        <span class="title-icon"><Icon :name="currentTitle.icon" /></span>
         <div>
           <div class="title-name">{{ currentTitle.name }}</div>
           <div class="title-desc">{{ currentTitle.effect?.description || currentTitle.description }}</div>
         </div>
       </div>
       <div class="title-banner empty" v-else>
-        <span>尚未装备称号，可在「🏆 成就」中装备已解锁称号</span>
+        <span>尚未装备称号，可在「<Icon name="trophy" /> 成就」中装备已解锁称号</span>
       </div>
       <div class="bonus-list" v-if="bonusSummary.length">
         <span v-for="b in bonusSummary" :key="b.label" class="bonus-chip">{{ b.label }} {{ b.value }}</span>
@@ -72,13 +72,13 @@ const expPercent = computed(() =>
     <!-- 属性分配 -->
     <div class="section-block">
       <div class="section-title">
-        📊 四维属性
+        <Icon name="chart" /> 四维属性
         <span v-if="store.player.attributePoints > 0" class="section-hint">可分配 {{ store.player.attributePoints }} 点</span>
       </div>
       <div class="attr-grid">
         <div v-for="attr in attributeMeta" :key="attr.key" class="attr-card">
           <div class="attr-head">
-            <span class="attr-icon">{{ attr.icon }}</span>
+            <span class="attr-icon"><Icon :name="attr.icon" /></span>
             <span class="attr-name">{{ attr.name }}</span>
             <span class="attr-value">{{ store.player.attributes[attr.key] }}</span>
           </div>
@@ -95,7 +95,7 @@ const expPercent = computed(() =>
     <!-- 技能树 -->
     <div class="section-block">
       <div class="section-title">
-        🌿 技能树
+        <Icon name="herb" /> 技能树
         <span v-if="store.player.skillPoints > 0" class="section-hint">可用 {{ store.player.skillPoints }} 技能点</span>
       </div>
       <div class="category-tabs">
@@ -105,7 +105,7 @@ const expPercent = computed(() =>
           class="cat-tab"
           :class="{ active: activeCategory === cat.id }"
           @click="activeCategory = cat.id"
-        >{{ cat.icon }} {{ cat.name }}</button>
+        ><Icon :name="cat.icon" /> {{ cat.name }}</button>
       </div>
       <div class="category-desc">{{ skillCategories.find(c => c.id === activeCategory)?.description }}</div>
 
@@ -113,7 +113,7 @@ const expPercent = computed(() =>
         <div v-for="node in skills" :key="node.id" class="skill-card"
           :class="{ maxed: store.getSkillLevel(node.id) >= node.maxLevel, locked: !!store.getSkillUpgradeBlock(node.id) }">
           <div class="skill-top">
-            <span class="skill-icon">{{ node.icon }}</span>
+            <span class="skill-icon"><Icon :name="node.icon" /></span>
             <div class="skill-head">
               <span class="skill-name">{{ node.name }}</span>
               <span class="skill-level">{{ store.getSkillLevel(node.id) }} / {{ node.maxLevel }}</span>

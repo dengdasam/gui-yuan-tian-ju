@@ -33,7 +33,7 @@ function handleContinue() {
   <div class="story-panel panel">
     <!-- 场景标题 -->
     <div class="scene-header" v-if="node?.background">
-      <span class="scene-icon">🏔️</span>
+      <span class="scene-icon"><Icon name="mountain" /></span>
       <span class="scene-text">{{ node.background }}</span>
     </div>
 

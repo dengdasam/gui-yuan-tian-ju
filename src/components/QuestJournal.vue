@@ -13,10 +13,10 @@ const completedEntries = computed(() =>
 )
 
 const categoryLabel: Record<string, string> = {
-  main: '📖 主线',
-  side: '👤 支线',
-  daily: '📋 日常',
-  epic: '🌟 史诗',
+  main: '主线',
+  side: '支线',
+  daily: '日常',
+  epic: '史诗',
 }
 
 const categoryColor: Record<string, string> = {
@@ -38,7 +38,7 @@ function getCategoryColor(cat: string) {
 <template>
   <div class="quest-journal panel">
     <h3 class="panel-title">
-      📋 任务日志
+      <Icon name="clipboard" /> 任务日志
       <span v-if="store.questNotifications.length > 0" class="notif-badge">
         {{ store.questNotifications.length }}
       </span>
@@ -49,8 +49,8 @@ function getCategoryColor(cat: string) {
       <div v-for="(n, i) in store.questNotifications.slice(0, 3)" :key="i" class="notif-item"
         :class="n.type">
         <span class="notif-icon">{{ 
-          n.type === 'quest_started' ? '📢' :
-          n.type === 'quest_completed' ? '✅' : '📖'
+          n.type === 'quest_started' ? 'megaphone' :
+          n.type === 'quest_completed' ? 'check-circle' : 'book-open'
         }}</span>
         <span class="notif-text">
           <strong>{{ n.questTitle }}</strong>
@@ -58,21 +58,21 @@ function getCategoryColor(cat: string) {
           <br>
           <small>{{ n.message }}</small>
         </span>
-        <button class="notif-close" @click="store.clearQuestNotification(i)">✕</button>
+        <button class="notif-close" @click="store.clearQuestNotification(i)"><Icon name="close" /></button>
       </div>
     </div>
 
     <!-- 每日任务 -->
     <div v-if="store.dailyQuests.length > 0" class="daily-section">
-      <div class="section-label">📋 今日任务</div>
+      <div class="section-label"><Icon name="clipboard" /> 今日任务</div>
       <div v-for="dq in store.dailyQuests" :key="dq.id" class="daily-card"
         :class="{ completed: dq.completed, claimed: dq.claimed }">
         <div class="daily-header">
           <span class="daily-title">{{ dq.title }}</span>
-          <span class="daily-reward">💰 {{ dq.rewardGold }}文</span>
+          <span class="daily-reward"><Icon name="coin" /> {{ dq.rewardGold }}文</span>
         </div>
         <div class="daily-desc">{{ dq.description }}</div>
-        <div class="daily-flavor">💬 {{ dq.flavorText }}</div>
+        <div class="daily-flavor"><Icon name="chat" /> {{ dq.flavorText }}</div>
         <div class="daily-progress-bar">
           <div class="daily-progress-fill"
             :style="{ width: Math.min(100, dq.currentProgress / dq.targetQuantity * 100) + '%' }">
@@ -96,7 +96,7 @@ function getCategoryColor(cat: string) {
     <!-- 活跃任务 -->
     <div class="active-section">
       <div class="section-header">
-        <span class="section-label">📖 进行中</span>
+        <span class="section-label"><Icon name="book-open" /> 进行中</span>
         <span class="section-count">{{ activeEntries.length }} 个任务</span>
       </div>
 
@@ -108,7 +108,7 @@ function getCategoryColor(cat: string) {
         :style="{ borderLeftColor: getCategoryColor(entry.category) }">
         <div class="quest-card-header">
           <span class="quest-category" :style="{ color: getCategoryColor(entry.category) }">
-            {{ getCategoryIcon(entry.category) }}
+            <Icon :name="getCategoryIcon(entry.category)" />
           </span>
           <span class="quest-stage-badge">
             {{ entry.stage }}/{{ entry.maxStage }}
@@ -129,26 +129,26 @@ function getCategoryColor(cat: string) {
             :class="{ done: s.done, current: s.stage === entry.stage }">
             <span class="stage-dot" :class="{ done: s.done, current: s.stage === entry.stage }"></span>
             <span class="stage-name">{{ s.title }}</span>
-            <span v-if="s.done" class="stage-check">✓</span>
+            <span v-if="s.done" class="stage-check"><Icon name="check" /></span>
           </div>
         </div>
 
-        <div class="quest-reward">🎁 {{ entry.reward }}</div>
+        <div class="quest-reward"><Icon name="gift" /> {{ entry.reward }}</div>
       </div>
     </div>
 
     <!-- 已完成任务 -->
     <div class="completed-section" v-if="completedEntries.length > 0">
       <button class="toggle-completed-btn" @click="showCompleted = !showCompleted">
-        {{ showCompleted ? '🔼 收起' : '🔽 展开' }} 已完成 ({{ completedEntries.length }})
+        {{ showCompleted ? '收起' : '展开' }} 已完成 ({{ completedEntries.length }})
       </button>
       <div v-if="showCompleted" class="completed-list">
         <div v-for="entry in completedEntries" :key="entry.questId" class="completed-card">
           <span class="completed-category" :style="{ color: getCategoryColor(entry.category) }">
-            {{ getCategoryIcon(entry.category) }}
+            <Icon :name="getCategoryIcon(entry.category)" />
           </span>
           <span class="completed-title">{{ entry.title }}</span>
-          <span class="completed-check">✅ 已完成</span>
+          <span class="completed-check"><Icon name="check-circle" /> 已完成</span>
         </div>
       </div>
     </div>

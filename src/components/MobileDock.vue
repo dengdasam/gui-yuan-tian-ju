@@ -6,14 +6,14 @@ const emit = defineEmits<{ map: []; settings: []; save: []; rest: [] }>()
 <template>
   <div class="mobile-dock">
     <button class="dock-btn" title="村居导览" @click="emit('map')">▦</button>
-    <button class="dock-btn" title="外观与设置" @click="emit('settings')">⚙</button>
-    <button class="dock-btn" title="存档管理" @click="emit('save')">💾</button>
+    <button class="dock-btn" title="外观与设置" @click="emit('settings')"><Icon name="settings" /></button>
+    <button class="dock-btn" title="存档管理" @click="emit('save')"><Icon name="save" /></button>
     <button
       class="dock-btn dock-rest"
       :class="{ warn: lowStamina }"
       title="歇息·过一天"
       @click="emit('rest')"
-    >☾</button>
+    ><Icon name="moon" /></button>
   </div>
 </template>
 

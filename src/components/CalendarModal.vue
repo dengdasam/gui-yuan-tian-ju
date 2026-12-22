@@ -7,10 +7,10 @@ const emit = defineEmits<{ close: [] }>()
 const store = useGameStore()
 
 const seasons = [
-  { name: '春', months: [1, 2, 3], icon: '🌸' },
-  { name: '夏', months: [4, 5, 6], icon: '☀️' },
-  { name: '秋', months: [7, 8, 9], icon: '🍂' },
-  { name: '冬', months: [10, 11, 12], icon: '❄️' }
+  { name: '春', months: [1, 2, 3], icon: 'blossom' },
+  { name: '夏', months: [4, 5, 6], icon: 'sun' },
+  { name: '秋', months: [7, 8, 9], icon: 'autumn-leaf' },
+  { name: '冬', months: [10, 11, 12], icon: 'snow' }
 ] as const
 
 const seasonTip = computed(() => ({
@@ -43,7 +43,7 @@ const timeTip = computed(() => ({
       <div class="ui-modal calendar-modal">
         <div class="ui-modal-title">
           <span>▦ 时历</span>
-          <button class="ui-modal-close" @click="emit('close')">✕</button>
+          <button class="ui-modal-close" @click="emit('close')"><Icon name="close" /></button>
         </div>
 
         <div class="calendar-hero">
@@ -63,7 +63,7 @@ const timeTip = computed(() => ({
             class="season-block"
             :class="{ active: s.name === store.date.season }"
           >
-            <div class="season-block-title">{{ s.icon }} {{ s.name }}</div>
+            <div class="season-block-title"><Icon :name="s.icon" /> {{ s.name }}</div>
             <div class="season-months">
               <span
                 v-for="m in s.months"

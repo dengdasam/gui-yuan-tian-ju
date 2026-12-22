@@ -25,13 +25,13 @@ const currentLabel = computed(() =>
       <div class="ui-modal map-modal">
         <div class="ui-modal-title">
           <span>▦ 村居导览</span>
-          <button class="ui-modal-close" @click="emit('close')">✕</button>
+          <button class="ui-modal-close" @click="emit('close')"><Icon name="close" /></button>
         </div>
 
         <template v-for="(group, gi) in PANEL_GROUPS" :key="group.key">
           <div v-if="gi > 0" class="map-path">· · ·</div>
           <div class="map-area">
-            <div class="map-area-title">{{ group.icon }} {{ group.label }}</div>
+            <div class="map-area-title"><Icon :name="group.icon" /> {{ group.label }}</div>
             <div class="map-area-grid">
               <button
                 v-for="panel in group.panels"
@@ -40,7 +40,7 @@ const currentLabel = computed(() =>
                 :class="{ active: current === panel.key }"
                 @click="emit('select', panel.key); emit('close')"
               >
-                <span class="map-loc-icon">{{ panel.icon }}</span>
+                <span class="map-loc-icon"><Icon :name="panel.icon" /></span>
                 <span class="map-loc-label">{{ panel.label }}</span>
                 <span v-if="badgeFor(panel.key) > 0" class="map-badge">{{ badgeFor(panel.key) }}</span>
               </button>

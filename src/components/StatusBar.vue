@@ -17,11 +17,11 @@ const staminaPercent = computed(() =>
 const isStaminaLow = computed(() => staminaPercent.value <= 20)
 
 const seasonIcon = computed(() => ({
-  春: '🌸', 夏: '☀️', 秋: '🍂', 冬: '❄️'
+  春: 'blossom', 夏: 'sun', 秋: 'autumn-leaf', 冬: 'snow'
 }[store.date.season]))
 
 const weatherIcon = computed(() => ({
-  晴: '☀️', 阴: '☁️', 小雨: '🌧️', 大雨: '⛈️', 雪: '❄️'
+  晴: 'sun', 阴: 'cloud', 小雨: 'rain', 大雨: 'storm', 雪: 'snow'
 }[store.date.weather]))
 
 const staminaBarClass = computed(() => {
@@ -40,12 +40,12 @@ const timeBarClass = computed(() => {
   <div class="status-bar">
     <div class="status-left">
       <div class="status-item date-display">
-        <span class="season-icon">{{ seasonIcon }}</span>
+        <span class="season-icon"><Icon :name="seasonIcon" /></span>
         <button class="date-button" title="查看时历" @click="showCalendar = true">
           永安{{ store.date.year }}年 {{ store.date.month }}月{{ store.date.day }}日
-          <span class="calendar-mark">▦</span>
+          <span class="calendar-mark"><Icon name="calendar" :size="11" /></span>
         </button>
-        <span class="weather-icon">{{ weatherIcon }}</span>
+        <span class="weather-icon"><Icon :name="weatherIcon" /></span>
         <span class="weather-text">{{ store.date.weather }}</span>
         <span class="time-text" :class="{ 'is-late': isLateNight }">{{ store.date.timeOfDay }}</span>
       </div>
@@ -53,11 +53,11 @@ const timeBarClass = computed(() => {
 
     <div class="status-right">
       <div class="status-item">
-        <span class="status-icon">🪙</span>
+        <span class="status-icon"><Icon name="coin" /></span>
         <span class="status-value gold">{{ store.player.gold }} 文</span>
       </div>
       <div class="status-item">
-        <span class="status-icon">⚡</span>
+        <span class="status-icon"><Icon name="bolt" /></span>
         <span class="status-value" :class="{ 'low': isStaminaLow, 'stamina-critical': isStaminaLow }">
           {{ store.player.stamina }}/{{ store.effectiveMaxStamina }}
         </span>
@@ -66,26 +66,26 @@ const timeBarClass = computed(() => {
         </div>
       </div>
       <div class="status-item time-status" title="今日剩余时段">
-        <span class="status-icon">🕯</span>
+        <span class="status-icon"><Icon name="candle" /></span>
         <div class="mini-bar">
           <div class="mini-bar-fill" :class="timeBarClass" :style="{ width: timePercent + '%' }"></div>
         </div>
       </div>
       <div class="status-item">
-        <span class="status-icon">⭐</span>
+        <span class="status-icon"><Icon name="star" /></span>
         <span class="status-value">{{ store.player.fame }}</span>
       </div>
       <div class="status-item" v-if="store.player.businessReputation > 0">
-        <span class="status-icon">💼</span>
+        <span class="status-icon"><Icon name="briefcase" /></span>
         <span class="status-value business">{{ store.player.businessReputation }}</span>
       </div>
       <div class="status-item desktop-only">
-        <span class="status-icon">📊</span>
+        <span class="status-icon"><Icon name="chart" /></span>
         <span class="status-value share">{{ store.player.marketShare }}%</span>
       </div>
 
-      <button class="btn btn-small icon-btn" title="外观与设置" @click="emit('open-settings')">⚙</button>
-      <button class="btn btn-small btn-save" title="随时保存进度" @click="emit('open-save')">💾</button>
+      <button class="btn btn-small icon-btn" title="外观与设置" @click="emit('open-settings')"><Icon name="settings" /></button>
+      <button class="btn btn-small btn-save" title="随时保存进度" @click="emit('open-save')"><Icon name="save" /></button>
       <button class="btn btn-small btn-rest" title="歇息并推进一天" @click="emit('request-rest')">歇息 ▸</button>
     </div>
   </div>

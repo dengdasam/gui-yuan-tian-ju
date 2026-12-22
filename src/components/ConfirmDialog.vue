@@ -17,7 +17,7 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>()
       <div class="ui-modal confirm-modal">
         <div class="ui-modal-title">
           <span>{{ title }}</span>
-          <button class="ui-modal-close" @click="emit('cancel')">✕</button>
+          <button class="ui-modal-close" @click="emit('cancel')"><Icon name="close" /></button>
         </div>
         <p class="confirm-message">{{ message }}</p>
         <ul v-if="consequences && consequences.length" class="confirm-consequences">

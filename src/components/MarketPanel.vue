@@ -41,7 +41,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 
 <template>
   <div class="market-panel panel">
-    <h3 class="panel-title">🏪 集市交易</h3>
+    <h3 class="panel-title"><Icon name="shop" /> 集市交易</h3>
 
     <!-- Tab 切换 -->
     <div class="tabs">
@@ -63,7 +63,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
       <!-- 声望条 -->
       <div class="shop-rep-bar">
         <div class="rep-label">
-          <span>🏅 商店声望</span>
+          <span><Icon name="medal" /> 商店声望</span>
           <span class="rep-value">Lv.{{ store.shopState.discountLevel }} ({{ store.shopState.discountLevel * 3 }}%折扣)</span>
         </div>
         <div class="rep-progress">
@@ -74,7 +74,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 
       <!-- 每日特价 -->
       <div v-if="store.shopState.dailyDeals.length > 0" class="deals-section">
-        <div class="deals-label">🔥 今日特价</div>
+        <div class="deals-label"><Icon name="fire" /> 今日特价</div>
         <div class="deals-list">
           <div v-for="deal in store.shopState.dailyDeals" :key="deal.itemId" class="deal-tag">
             <span>{{ store.shopState.dailyDeals.find((d: any) => d.itemId === deal.itemId)?.discount || deal.discount }}%OFF · 剩{{ deal.remainingDays }}天</span>
@@ -97,7 +97,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
       <div class="shop-grid" v-if="filteredShopItems.length > 0">
         <div v-for="item in filteredShopItems" :key="item.id" class="shop-card"
           :class="{ locked: !store.getAvailableShopItems().find((i: any) => i.id === item.id) }">
-          <div class="shop-card-icon">{{ item.icon }}</div>
+          <div class="shop-card-icon"><Icon :name="item.icon" /></div>
           <div class="shop-card-info">
             <div class="shop-card-name">{{ item.name }}</div>
             <div class="shop-card-desc">{{ item.description }}</div>
@@ -132,16 +132,16 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 
       <!-- 我的背包物品（可使用） -->
       <div class="my-tools-section" v-if="store.player.inventory.filter(i => i.type === 'tool').length > 0">
-        <div class="section-label">🎒 我的工具物品</div>
+        <div class="section-label"><Icon name="bag" /> 我的工具物品</div>
         <div v-for="item in store.player.inventory.filter(i => i.type === 'tool')" :key="item.itemId" class="tool-item">
-          <span class="tool-icon">{{ item.icon }}</span>
+          <span class="tool-icon"><Icon :name="item.icon" /></span>
           <span class="tool-name">{{ item.name }} ×{{ item.quantity }}</span>
           <button class="btn btn-small btn-use"
             @click="store.useShopItem(item.itemId, undefined)">
             使用
           </button>
         </div>
-        <div class="tool-hint">💡 选择特定田地请在「🌱 田地」面板使用物品</div>
+        <div class="tool-hint"><Icon name="bulb" /> 选择特定田地请在「<Icon name="sprout" /> 田地」面板使用物品</div>
       </div>
     </div>
 
@@ -149,18 +149,18 @@ function getItemPrice(item: any): { original: number; current: number; discount:
     <div v-if="activeTab === 'market'" class="tab-content">
       <div class="market-list">
         <div v-for="item in store.market" :key="item.cropId" class="market-item">
-          <span class="market-icon">{{ getCropIcon(item.cropId) }}</span>
+          <span class="market-icon"><Icon :name="getCropIcon(item.cropId)" /></span>
           <span class="market-name">{{ getCropName(item.cropId) }}</span>
           <span class="market-price">{{ item.price }}文</span>
           <span class="market-trend" :class="item.trend">
-            {{ item.trend === 'up' ? '↑' : item.trend === 'down' ? '↓' : '→' }}
+            {{ item.trend === 'up' ? 'arrow-up' : item.trend === 'down' ? 'arrow-down' : 'arrow-right' }}
           </span>
         </div>
       </div>
 
       <!-- 价格战警示 -->
       <div v-if="store.activePriceWar" class="price-war-alert">
-        <div class="alert-icon">⚔️</div>
+        <div class="alert-icon"><Icon name="sword" /></div>
         <div class="alert-content">
           <div class="alert-title">价格战进行中！</div>
           <div class="alert-desc">
@@ -188,7 +188,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
           :key="item.itemId"
           class="inv-item"
         >
-          <span class="inv-icon">{{ item.icon }}</span>
+          <span class="inv-icon"><Icon :name="item.icon" /></span>
           <div class="inv-info">
             <span class="inv-name">{{ item.name }} ×{{ item.quantity }}</span>
             <span class="inv-price">
@@ -211,16 +211,16 @@ function getItemPrice(item: any): { original: number; current: number; discount:
           <span class="comp-name">{{ comp.name }}</span>
           <span class="comp-title-tag">{{ comp.title || '' }}</span>
           <span class="comp-relation" :class="{ friendly: comp.relationship > 20, hostile: comp.relationship < -20, allied: comp.allied }">
-            {{ comp.allied ? '🤝 盟友' : comp.relationship > 20 ? '友好' : comp.relationship < -20 ? '敌对' : '中立' }}
+            {{ comp.allied ? '盟友' : comp.relationship > 20 ? '友好' : comp.relationship < -20 ? '敌对' : '中立' }}
           </span>
         </div>
         <div class="comp-stats">
-          <span class="comp-wealth">💰 {{ comp.wealth }}贯</span>
-          <span class="comp-share">📊 份额{{ comp.marketShare }}%</span>
-          <span class="comp-votes">🗳 {{ comp.voteWeight }}票</span>
+          <span class="comp-wealth"><Icon name="coin" /> {{ comp.wealth }}贯</span>
+          <span class="comp-share"><Icon name="chart" /> 份额{{ comp.marketShare }}%</span>
+          <span class="comp-votes"><Icon name="ballot" /> {{ comp.voteWeight }}票</span>
         </div>
         <div class="comp-desc">{{ comp.description }}</div>
-        <div class="comp-action" v-if="comp.lastAction">📌 {{ comp.lastAction }}</div>
+        <div class="comp-action" v-if="comp.lastAction"><Icon name="pin" /> {{ comp.lastAction }}</div>
       </div>
     </div>
 
@@ -248,7 +248,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
           <div v-for="voter in store.activeChamberVote.votes" :key="voter.competitorId" class="voter-row">
             <span class="voter-name">{{ store.competitors.find(c => c.id === voter.competitorId)?.name || voter.competitorId }}</span>
             <span class="voter-status" :class="{ yes: voter.vote === 'yes', no: voter.vote === 'no', pending: !voter.voted }">
-              {{ voter.vote === 'yes' ? '✓' : voter.vote === 'no' ? '✗' : '⋯' }}
+              {{ voter.vote === 'yes' ? 'check' : voter.vote === 'no' ? 'close' : '⋯' }}
             </span>
           </div>
         </div>
@@ -258,7 +258,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
       <div v-if="store.chamberVotes.filter(v => v.status !== 'voting').length > 0" class="past-votes">
         <div class="section-label">过往决议</div>
         <div v-for="vote in store.chamberVotes.filter(v => v.status !== 'voting')" :key="vote.id" class="past-vote-item">
-          <span class="past-icon">{{ vote.status === 'passed' ? '✅' : '❌' }}</span>
+          <span class="past-icon">{{ vote.status === 'passed' ? 'check-circle' : 'close' }}</span>
           <span class="past-title">{{ vote.title }}</span>
           <span class="past-result">{{ vote.status === 'passed' ? '通过' : '否决' }}</span>
         </div>

@@ -39,7 +39,7 @@ function upgradeCost(): number {
     <!-- 加工槽位 -->
     <div class="slots-section">
       <div class="section-header">
-        <span>⚒️ 加工槽位</span>
+        <span><Icon name="hammer" /> 加工槽位</span>
         <button
           v-if="canUpgrade()"
           class="btn btn-tiny upgrade-btn"
@@ -58,13 +58,13 @@ function upgradeCost(): number {
         >
           <!-- 空闲 -->
           <div v-if="slot.status === 'idle'" class="slot-idle">
-            <span class="slot-icon">🈳</span>
+            <span class="slot-icon"><Icon name="empty" /></span>
             <span class="slot-label">空闲</span>
           </div>
 
           <!-- 加工中 -->
           <div v-else-if="slot.status === 'processing'" class="slot-active">
-            <span class="slot-icon">⚙️</span>
+            <span class="slot-icon"><Icon name="settings" /></span>
             <span class="slot-recipe-name">
               {{ availableRecipes.find(r => r.id === slot.recipeId)?.name || '加工中' }}
             </span>
@@ -79,7 +79,7 @@ function upgradeCost(): number {
 
           <!-- 完成 -->
           <div v-else class="slot-done-content">
-            <span class="slot-icon">✅</span>
+            <span class="slot-icon"><Icon name="check-circle" /></span>
             <span class="slot-recipe-name">
               {{ availableRecipes.find(r => r.id === slot.recipeId)?.outputName || '成品' }}
             </span>
@@ -93,7 +93,7 @@ function upgradeCost(): number {
 
     <!-- 配方列表 -->
     <div class="recipes-section">
-      <div class="section-header">📜 加工配方</div>
+      <div class="section-header"><Icon name="scroll" /> 加工配方</div>
 
       <div class="no-recipes" v-if="availableRecipes.length === 0">
         <p>暂无可用的加工配方。</p>
@@ -108,7 +108,7 @@ function upgradeCost(): number {
         @click="canStart(recipe) && startProcess(recipe.id)"
       >
         <div class="recipe-top">
-          <span class="recipe-icon">{{ recipe.outputIcon }}</span>
+          <span class="recipe-icon"><Icon :name="recipe.outputIcon" /></span>
           <div class="recipe-info">
             <div class="recipe-name">{{ recipe.name }}</div>
             <div class="recipe-desc">{{ recipe.description }}</div>
@@ -117,19 +117,19 @@ function upgradeCost(): number {
         </div>
         <div class="recipe-meta">
           <span class="meta-item">
-            📦 {{ recipe.outputIcon }}×{{ recipe.outputQuantity }}
-            ← {{ recipe.inputQuantity }}原料
+            <Icon name="box" /> <Icon :name="recipe.outputIcon" />×{{ recipe.outputQuantity }}
+            <Icon name="arrow-left" /> {{ recipe.inputQuantity }}原料
           </span>
           <span class="meta-item">⏱ {{ recipe.processDays }}天</span>
-          <span class="meta-item">💪 {{ recipe.staminaCost }}体力</span>
+          <span class="meta-item"><Icon name="muscle" /> {{ recipe.staminaCost }}体力</span>
           <span
             class="meta-item meta-warn"
             v-if="!hasIngredients(recipe)"
-          >⚠️ 原料不足</span>
+          ><Icon name="alert" /> 原料不足</span>
           <span
             class="meta-item meta-warn"
             v-else-if="!hasStamina(recipe)"
-          >⚠️ 体力不足</span>
+          ><Icon name="alert" /> 体力不足</span>
         </div>
       </div>
     </div>

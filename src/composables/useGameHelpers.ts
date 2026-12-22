@@ -15,7 +15,7 @@ export function getCropName(cropId: string): string {
 /** 根据 cropId 获取作物图标 */
 export function getCropIcon(cropId: string): string {
   const crop = crops.find(c => c.id === cropId)
-  return crop?.icon || '🌱'
+  return crop?.icon || 'sprout'
 }
 
 /** 格式化数字为中文铜钱表示 */

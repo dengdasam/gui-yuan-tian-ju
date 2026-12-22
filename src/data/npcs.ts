@@ -17,7 +17,7 @@ export const npcs: NPC[] = [
     ],
     specialEvents: [],
     giftPreferences: ['herb_seed', 'tea_seed'],
-    icon: '👩‍⚕️',
+    icon: 'medical',
     sideQuests: [
       {
         id: 'yunniang_past',
@@ -169,7 +169,7 @@ export const npcs: NPC[] = [
     ],
     specialEvents: [],
     giftPreferences: ['tea_seed', 'wheat_seed'],
-    icon: '👴',
+    icon: 'person',
     sideQuests: [
       {
         id: 'laochen_legacy',
@@ -254,7 +254,7 @@ export const npcs: NPC[] = [
     ],
     specialEvents: [],
     giftPreferences: ['grape_seed', 'cotton_seed'],
-    icon: '👧',
+    icon: 'person',
     sideQuests: [
       {
         id: 'xiaohe_study',
@@ -407,7 +407,7 @@ export const npcs: NPC[] = [
     ],
     specialEvents: [],
     giftPreferences: ['ginseng_seed', 'grape_seed'],
-    icon: '🎩',
+    icon: 'person',
     sideQuests: [
       {
         id: 'wang_redemption',
@@ -492,7 +492,7 @@ export const npcs: NPC[] = [
     ],
     specialEvents: [],
     giftPreferences: ['rice_seed'],
-    icon: '🥷',
+    icon: 'person',
     sideQuests: [
       {
         id: 'madaotou_escort',
@@ -577,7 +577,7 @@ export const npcs: NPC[] = [
     ],
     specialEvents: [],
     giftPreferences: ['tea_seed', 'ginseng_seed'],
-    icon: '🧑‍💼',
+    icon: 'briefcase',
     sideQuests: [
       {
         id: 'liming_tea_master',

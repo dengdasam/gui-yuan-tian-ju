@@ -88,13 +88,13 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
     </div>
 
     <div v-if="state.status === 'playing'" class="archery-controls">
-      <button class="btn btn-small shoot-btn" @click="handleShoot">🏹 放箭</button>
+      <button class="btn btn-small shoot-btn" @click="handleShoot"><Icon name="bow" /> 放箭</button>
       <div class="archery-tip">准星左右摆动，越近靶心环数越高；手艺属性可提升稳定性</div>
     </div>
 
     <div v-else class="mini-result">
       <div class="mini-result-text">
-        {{ state.status === 'player_win' ? '🎉 百步穿杨，你赢了！' : state.status === 'ai_win' ? `${opponent?.name || '对手'}略胜一筹，再试？` : '环数相当，握手言和。' }}
+        {{ state.status === 'player_win' ? '百步穿杨，你赢了！' : state.status === 'ai_win' ? `${opponent?.name || '对手'}略胜一筹，再试？` : '环数相当，握手言和。' }}
         <div class="score-compare">你 {{ state.totalScore }} 环 · {{ opponent?.name || '对手' }} {{ getAiScore() }} 环</div>
       </div>
       <button class="btn btn-small" @click="handleRestart">再来一轮</button>

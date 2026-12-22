@@ -57,7 +57,7 @@ function handleFinish() {
 
 function settle() {
   if (state.value.status === 'player_win') {
-    resultMessage.value = '🎉 提子占优，你赢了这局！'
+    resultMessage.value = '提子占优，你赢了这局！'
     applyReward('win')
   } else if (state.value.status === 'ai_win') {
     resultMessage.value = `${opponent.value?.name || '对手'}提子更多，惜败一局。`

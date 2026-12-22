@@ -15,25 +15,25 @@ interface ScenePreset {
 }
 
 const presets: Record<string, ScenePreset> = {
-  '春-晴': { sky: 'linear-gradient(180deg, #7ec8e8 0%, #bce5f2 42%, #d9ecbf 100%)', ground: '#7cb342', hill: '#9ec27a', elements: ['🌸', '🌿', '🦋', '🌳', '🌸'], mood: '春风拂面，桃花盛开', particle: 'petal' },
-  '春-阴': { sky: 'linear-gradient(180deg, #a8b9c2 0%, #cbd5d9 58%, #c8d6a0 100%)', ground: '#689f38', hill: '#93ab83', elements: ['🌿', '☁️', '🌱', '🌳'], mood: '云影浮动，春雨欲来', particle: 'petal' },
-  '春-小雨': { sky: 'linear-gradient(180deg, #8a9ea8 0%, #b0bec5 50%, #a8c878 100%)', ground: '#558b2f', hill: '#7f9c73', elements: ['🌧', '🌱', '🌿', '☂️'], mood: '细雨润物，生机盎然', particle: 'rain' },
-  '春-大雨': { sky: 'linear-gradient(180deg, #627782 0%, #8b9ca5 55%, #8ba870 100%)', ground: '#4b7a29', hill: '#6b8664', elements: ['⛈', '🌧', '☂️', '🌊'], mood: '急雨敲瓦，溪水渐涨', particle: 'heavy_rain' },
+  '春-晴': { sky: 'linear-gradient(180deg, #7ec8e8 0%, #bce5f2 42%, #d9ecbf 100%)', ground: '#7cb342', hill: '#9ec27a', elements: ['blossom', 'herb', 'butterfly', 'tree', 'blossom'], mood: '春风拂面，桃花盛开', particle: 'petal' },
+  '春-阴': { sky: 'linear-gradient(180deg, #a8b9c2 0%, #cbd5d9 58%, #c8d6a0 100%)', ground: '#689f38', hill: '#93ab83', elements: ['herb', 'cloud', 'sprout', 'tree'], mood: '云影浮动，春雨欲来', particle: 'petal' },
+  '春-小雨': { sky: 'linear-gradient(180deg, #8a9ea8 0%, #b0bec5 50%, #a8c878 100%)', ground: '#558b2f', hill: '#7f9c73', elements: ['rain', 'sprout', 'herb', 'umbrella'], mood: '细雨润物，生机盎然', particle: 'rain' },
+  '春-大雨': { sky: 'linear-gradient(180deg, #627782 0%, #8b9ca5 55%, #8ba870 100%)', ground: '#4b7a29', hill: '#6b8664', elements: ['storm', 'rain', 'umbrella', 'wave'], mood: '急雨敲瓦，溪水渐涨', particle: 'heavy_rain' },
 
-  '夏-晴': { sky: 'linear-gradient(180deg, #46b8f0 0%, #82d6fa 42%, #b6dc83 100%)', ground: '#8bc34a', hill: '#8ebc66', elements: ['🌾', '🌻', '🐦', '🌳', '☀️'], mood: '蝉鸣如织，烈日当空', particle: 'none' },
-  '夏-阴': { sky: 'linear-gradient(180deg, #6f8592 0%, #95a7b0 60%, #9ccc65 100%)', ground: '#7cb342', hill: '#7d9d6a', elements: ['🌾', '🌿', '🌳', '⛅'], mood: '闷热的午后，云层厚重', particle: 'none' },
-  '夏-小雨': { sky: 'linear-gradient(180deg, #5c7684 0%, #8fa4ae 50%, #8bc34a 100%)', ground: '#689f38', hill: '#739466', elements: ['🌧', '🌾', '🐸', '🌿'], mood: '夏雨忽至，稻田欢歌', particle: 'rain' },
-  '夏-大雨': { sky: 'linear-gradient(180deg, #3f5866 0%, #6d838e 55%, #799e56 100%)', ground: '#557f2f', hill: '#5d7e56', elements: ['⛈', '🌧', '🌊', '☂️'], mood: '雷雨倾盆，山色空蒙', particle: 'heavy_rain' },
+  '夏-晴': { sky: 'linear-gradient(180deg, #46b8f0 0%, #82d6fa 42%, #b6dc83 100%)', ground: '#8bc34a', hill: '#8ebc66', elements: ['grain', 'sunflower', 'bird', 'tree', 'sun'], mood: '蝉鸣如织，烈日当空', particle: 'none' },
+  '夏-阴': { sky: 'linear-gradient(180deg, #6f8592 0%, #95a7b0 60%, #9ccc65 100%)', ground: '#7cb342', hill: '#7d9d6a', elements: ['grain', 'herb', 'tree', 'partly-cloudy'], mood: '闷热的午后，云层厚重', particle: 'none' },
+  '夏-小雨': { sky: 'linear-gradient(180deg, #5c7684 0%, #8fa4ae 50%, #8bc34a 100%)', ground: '#689f38', hill: '#739466', elements: ['rain', 'grain', 'frog', 'herb'], mood: '夏雨忽至，稻田欢歌', particle: 'rain' },
+  '夏-大雨': { sky: 'linear-gradient(180deg, #3f5866 0%, #6d838e 55%, #799e56 100%)', ground: '#557f2f', hill: '#5d7e56', elements: ['storm', 'rain', 'wave', 'umbrella'], mood: '雷雨倾盆，山色空蒙', particle: 'heavy_rain' },
 
-  '秋-晴': { sky: 'linear-gradient(180deg, #f6b56b 0%, #ffdfb0 42%, #d9b37e 100%)', ground: '#c8a96e', hill: '#c09a63', elements: ['🍂', '🌾', '🍁', '🎃', '🍂'], mood: '金风送爽，硕果累累', particle: 'leaf' },
-  '秋-阴': { sky: 'linear-gradient(180deg, #a99992 0%, #d2c6bd 60%, #bfa075 100%)', ground: '#b8956a', hill: '#a68c6d', elements: ['🍂', '🌾', '🍁', '🌬'], mood: '秋风萧瑟，落叶纷飞', particle: 'leaf' },
-  '秋-小雨': { sky: 'linear-gradient(180deg, #8d7b73 0%, #b6a8a0 50%, #b8956a 100%)', ground: '#a0784c', hill: '#8f7a61', elements: ['🌧', '🍂', '☂️', '🍁'], mood: '秋雨绵绵，添衣御寒', particle: 'rain' },
-  '秋-大雨': { sky: 'linear-gradient(180deg, #6b5e58 0%, #948780 55%, #a0835e 100%)', ground: '#8b6640', hill: '#7c6853', elements: ['⛈', '🍂', '🌧', '🌊'], mood: '冷雨连朝，禾场暂歇', particle: 'heavy_rain' },
+  '秋-晴': { sky: 'linear-gradient(180deg, #f6b56b 0%, #ffdfb0 42%, #d9b37e 100%)', ground: '#c8a96e', hill: '#c09a63', elements: ['autumn-leaf', 'grain', 'autumn-leaf', 'pumpkin', 'autumn-leaf'], mood: '金风送爽，硕果累累', particle: 'leaf' },
+  '秋-阴': { sky: 'linear-gradient(180deg, #a99992 0%, #d2c6bd 60%, #bfa075 100%)', ground: '#b8956a', hill: '#a68c6d', elements: ['autumn-leaf', 'grain', 'autumn-leaf', 'wind'], mood: '秋风萧瑟，落叶纷飞', particle: 'leaf' },
+  '秋-小雨': { sky: 'linear-gradient(180deg, #8d7b73 0%, #b6a8a0 50%, #b8956a 100%)', ground: '#a0784c', hill: '#8f7a61', elements: ['rain', 'autumn-leaf', 'umbrella', 'autumn-leaf'], mood: '秋雨绵绵，添衣御寒', particle: 'rain' },
+  '秋-大雨': { sky: 'linear-gradient(180deg, #6b5e58 0%, #948780 55%, #a0835e 100%)', ground: '#8b6640', hill: '#7c6853', elements: ['storm', 'autumn-leaf', 'rain', 'wave'], mood: '冷雨连朝，禾场暂歇', particle: 'heavy_rain' },
 
-  '冬-晴': { sky: 'linear-gradient(180deg, #a9dcf6 0%, #e2f4fc 42%, #f5f7f8 100%)', ground: '#eceff1', hill: '#d3dce0', elements: ['❄️', '🏔', '⛄', '🌲', '❄️'], mood: '白雪皑皑，银装素裹', particle: 'snow' },
-  '冬-阴': { sky: 'linear-gradient(180deg, #879aa5 0%, #b3c1c8 60%, #e0e4e6 100%)', ground: '#cfd8dc', hill: '#b5c2c8', elements: ['🌲', '❄️', '🌬', '🏔'], mood: '朔风凛冽，大雪将至', particle: 'snow' },
-  '冬-小雨': { sky: 'linear-gradient(180deg, #7a8b94 0%, #a4b2b8 55%, #d8dfe2 100%)', ground: '#c2cdd2', hill: '#a7b4ba', elements: ['🌧', '🌲', '❄️'], mood: '冻雨霏霏，寒气侵衣', particle: 'rain' },
-  '冬-雪': { sky: 'linear-gradient(180deg, #6e8491 0%, #a9bcc5 40%, #f2f5f6 100%)', ground: '#eceff1', hill: '#ccd6da', elements: ['❄️', '❄️', '⛄', '🌲', '❄️', '❄️'], mood: '瑞雪纷飞，兆丰年', particle: 'snow' }
+  '冬-晴': { sky: 'linear-gradient(180deg, #a9dcf6 0%, #e2f4fc 42%, #f5f7f8 100%)', ground: '#eceff1', hill: '#d3dce0', elements: ['snow', 'mountain', 'snowman', 'pine', 'snow'], mood: '白雪皑皑，银装素裹', particle: 'snow' },
+  '冬-阴': { sky: 'linear-gradient(180deg, #879aa5 0%, #b3c1c8 60%, #e0e4e6 100%)', ground: '#cfd8dc', hill: '#b5c2c8', elements: ['pine', 'snow', 'wind', 'mountain'], mood: '朔风凛冽，大雪将至', particle: 'snow' },
+  '冬-小雨': { sky: 'linear-gradient(180deg, #7a8b94 0%, #a4b2b8 55%, #d8dfe2 100%)', ground: '#c2cdd2', hill: '#a7b4ba', elements: ['rain', 'pine', 'snow'], mood: '冻雨霏霏，寒气侵衣', particle: 'rain' },
+  '冬-雪': { sky: 'linear-gradient(180deg, #6e8491 0%, #a9bcc5 40%, #f2f5f6 100%)', ground: '#eceff1', hill: '#ccd6da', elements: ['snow', 'snow', 'snowman', 'pine', 'snow', 'snow'], mood: '瑞雪纷飞，兆丰年', particle: 'snow' }
 }
 
 const timeOverlays: Record<TimeOfDay, string> = {
@@ -76,11 +76,11 @@ const particles = computed(() =>
 
 const weatherIcon = computed(() => {
   const icons: Record<Weather, string> = {
-    晴: isNight.value ? '🌙' : '☀️',
-    阴: '☁️',
-    小雨: '🌦',
-    大雨: '⛈',
-    雪: '❄️'
+    晴: isNight.value ? 'moon' : 'sun',
+    阴: 'cloud',
+    小雨: 'rain',
+    大雨: 'storm',
+    雪: 'snow'
   }
   return icons[store.date.weather]
 })
@@ -95,14 +95,14 @@ const sceneClass = computed(() => [
   <div class="scene-canvas" :class="sceneClass" :style="{ background: scene.sky }">
     <!-- 天体：太阳 / 月亮 -->
     <div class="celestial" :class="{ moon: isNight, sun: !isNight }">
-      <span v-if="isNight">🌙</span>
-      <span v-else>☀️</span>
+      <Icon v-if="isNight" name="moon" :size="36" tone="scene" />
+      <Icon v-else name="sun" :size="36" tone="scene" />
     </div>
 
     <!-- 星空 -->
     <div v-if="isNight" class="stars">
       <span v-for="i in 18" :key="'st'+i" class="star"
-        :style="{ left: ((i * 29 + 7) % 96) + '%', top: ((i * 13 + 5) % 45) + '%', animationDelay: ((i % 6) * 0.4) + 's' }">✦</span>
+        :style="{ left: ((i * 29 + 7) % 96) + '%', top: ((i * 13 + 5) % 45) + '%', animationDelay: ((i % 6) * 0.4) + 's' }"><Icon name="star" :size="12" tone="scene" /></span>
     </div>
 
     <!-- 远山 -->
@@ -110,9 +110,9 @@ const sceneClass = computed(() => [
 
     <!-- 云层 -->
     <div class="clouds">
-      <div class="cloud cloud-1">☁️</div>
-      <div class="cloud cloud-2">☁️</div>
-      <div class="cloud cloud-3">⛅</div>
+      <div class="cloud cloud-1"><Icon name="cloud" :size="48" tone="scene" /></div>
+      <div class="cloud cloud-2"><Icon name="cloud" :size="40" tone="scene" /></div>
+      <div class="cloud cloud-3"><Icon name="partly-cloudy" :size="44" tone="scene" /></div>
     </div>
 
     <!-- 薄雾 -->
@@ -127,10 +127,9 @@ const sceneClass = computed(() => [
         :style="{
           left: (12 + i * 15 + Math.sin(i * 1.5) * 8) + '%',
           bottom: (18 + Math.cos(i * 0.8) * 10) + '%',
-          fontSize: (20 + ((i * 7 + 3) % 10)) + 'px',
           animationDelay: (i * 0.3) + 's'
         }"
-      >{{ el }}</span>
+      ><Icon :name="el" tone="scene" :size="20 + ((i * 7 + 3) % 10)" /></span>
     </div>
 
     <!-- 地面 -->
@@ -172,7 +171,7 @@ const sceneClass = computed(() => [
 
     <!-- 左上天气角标 -->
     <div class="scene-hud">
-      <span class="hud-badge">{{ weatherIcon }} {{ store.date.weather }} · {{ store.date.timeOfDay }}</span>
+      <span class="hud-badge"><Icon :name="weatherIcon" :size="13" /> {{ store.date.weather }} · {{ store.date.timeOfDay }}</span>
     </div>
 
     <!-- 场景氛围文字 -->
@@ -264,6 +263,9 @@ const sceneClass = computed(() => [
 .scene-el {
   position: absolute;
   animation: float 3s ease-in-out infinite;
+}
+.scene-el .ui-icon {
+  stroke-width: 2;
 }
 @keyframes float {
   0%, 100% { transform: translateY(0); }
@@ -373,7 +375,7 @@ const sceneClass = computed(() => [
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
-.p-snow .particle::after { content: '❄'; }
+.p-snow .particle::after { content: 'snow'; }
 @keyframes snow-fall {
   from { transform: translateY(-20px) translateX(0) rotate(0deg); }
   to { transform: translateY(225px) translateX(28px) rotate(360deg); }
@@ -385,14 +387,14 @@ const sceneClass = computed(() => [
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
-.p-petal .particle::after { content: '🌸'; }
+.p-petal .particle::after { content: 'blossom'; }
 .p-leaf .particle {
   color: #d98b3c;
   animation-name: petal-drift;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
-.p-leaf .particle::after { content: '🍂'; }
+.p-leaf .particle::after { content: 'autumn-leaf'; }
 @keyframes petal-drift {
   from { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
   15% { opacity: 0.85; }
@@ -407,7 +409,7 @@ const sceneClass = computed(() => [
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
-.p-firefly .particle::after { content: '✦'; }
+.p-firefly .particle::after { content: 'star'; }
 @keyframes firefly {
   0%, 100% { transform: translate(0, 0); opacity: 0.2; }
   50% { transform: translate(24px, -18px); opacity: 1; }
@@ -432,8 +434,8 @@ const sceneClass = computed(() => [
   padding: 3px 9px;
   font-size: 11px;
   color: var(--text-primary);
-  background: rgba(250, 246, 238, 0.82);
-  border: 1px solid var(--border-light);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
   border-radius: 12px;
   letter-spacing: 0.5px;
 }

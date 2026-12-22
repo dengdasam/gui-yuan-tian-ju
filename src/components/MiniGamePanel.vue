@@ -45,7 +45,7 @@ function handleCellClick(row: number, col: number) {
 
 function checkGameEnd() {
   if (state.status === 'player_win') {
-    resultMessage.value = `🎉 你赢了！${opponent.value?.name || ''}拱手认输。`
+    resultMessage.value = `你赢了！${opponent.value?.name || ''}拱手认输。`
     showResult.value = true
     applyReward('win')
   } else if (state.status === 'ai_win') {
@@ -130,7 +130,7 @@ onMounted(() => {
         <!-- 顶部：对手信息 + 计分 -->
         <div class="game-header">
           <div class="opponent-info" v-if="opponent">
-            <span class="opponent-avatar">{{ opponent.icon }}</span>
+            <span class="opponent-avatar"><Icon :name="opponent.icon" /></span>
             <div class="opponent-detail">
               <span class="opponent-name">{{ opponent.name }}</span>
               <span class="opponent-title">{{ opponent.title }}</span>
@@ -152,13 +152,13 @@ onMounted(() => {
         <!-- 回合提示 -->
         <div class="turn-indicator">
           <span v-if="state.status === 'playing' && state.currentPlayer === 1" class="turn-text your-turn">
-            ⬤ 轮到你了——请落子
+            <Icon name="circle-fill" /> 轮到你了——请落子
           </span>
           <span v-else-if="state.status === 'playing'" class="turn-text ai-thinking">
             ◯ {{ opponent?.name || '对手' }}思考中……
           </span>
           <span v-else class="turn-text game-over-text">
-            ⚫ 对局结束
+            <Icon name="stone-black" /> 对局结束
           </span>
         </div>
 
@@ -204,16 +204,16 @@ onMounted(() => {
         <!-- 底部操作 -->
         <div class="game-footer">
           <button class="game-btn" @click="handleUndo" :disabled="state.moveHistory.length < 2 || isGameOver">
-            ↩ 悔棋
+            <Icon name="undo" /> 悔棋
           </button>
           <button class="game-btn danger" @click="handleResign" :disabled="isGameOver">
-            🏳 弃子认输
+            <Icon name="flag" /> 弃子认输
           </button>
           <button class="game-btn primary" @click="handleNewGame">
-            🔄 再来一局
+            <Icon name="refresh" /> 再来一局
           </button>
           <button class="game-btn" @click="handleClose">
-            🚪 离开
+            <Icon name="door" /> 离开
           </button>
         </div>
 
@@ -225,15 +225,15 @@ onMounted(() => {
               lose: state.status === 'ai_win',
             }">
               <div class="result-emoji">
-                {{ state.status === 'player_win' ? '🎉' : state.status === 'ai_win' ? '😔' : '🤝' }}
+                {{ state.status === 'player_win' ? 'party' : state.status === 'ai_win' ? 'sad' : 'handshake' }}
               </div>
               <div class="result-text">{{ resultMessage }}</div>
               <div class="result-buttons">
                 <button class="game-btn primary" @click="handleNewGame(); showResult = false">
-                  🔄 再来一局
+                  <Icon name="refresh" /> 再来一局
                 </button>
                 <button class="game-btn" @click="handleClose(); showResult = false">
-                  🚪 离开
+                  <Icon name="door" /> 离开
                 </button>
               </div>
             </div>

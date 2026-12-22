@@ -62,8 +62,8 @@ refreshSaves()
     <div v-if="show" class="save-overlay" @click.self="emit('close')">
       <div class="save-dialog">
         <div class="save-header">
-          <h2>📜 存档管理</h2>
-          <button class="save-close" @click="emit('close')">✕</button>
+          <h2><Icon name="scroll" /> 存档管理</h2>
+          <button class="save-close" @click="emit('close')"><Icon name="close" /></button>
         </div>
 
         <div class="save-body">
@@ -92,21 +92,21 @@ refreshSaves()
 
             <div class="slot-actions">
               <button class="btn btn-small btn-save" @click="handleSave(slot)">
-                💾 保存
+                <Icon name="save" /> 保存
               </button>
               <button
                 v-if="getSaveInfo(slot)"
                 class="btn btn-small btn-load"
                 @click="handleLoad(slot)"
               >
-                📂 读取
+                <Icon name="folder" /> 读取
               </button>
               <button
                 v-if="getSaveInfo(slot)"
                 class="btn btn-small btn-delete"
                 @click="handleDelete(slot)"
               >
-                🗑 删除
+                <Icon name="trash" /> 删除
               </button>
             </div>
           </div>

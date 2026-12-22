@@ -43,18 +43,18 @@ function useItem(itemId: string) {
 }
 
 const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] = [
-  { key: 'all', label: '全部', icon: '🎒' },
-  { key: 'seed', label: '种子', icon: '🌰' },
-  { key: 'crop', label: '作物', icon: '🌾' },
-  { key: 'gift', label: '礼物', icon: '🎁' },
-  { key: 'special', label: '特殊', icon: '💎' }
+  { key: 'all', label: '全部', icon: 'bag' },
+  { key: 'seed', label: '种子', icon: 'nut' },
+  { key: 'crop', label: '作物', icon: 'grain' },
+  { key: 'gift', label: '礼物', icon: 'gift' },
+  { key: 'special', label: '特殊', icon: 'gem' }
 ]
 </script>
 
 <template>
   <div class="inventory-panel panel">
     <div class="panel-header">
-      <h3 class="panel-title">🎒 背包</h3>
+      <h3 class="panel-title"><Icon name="bag" /> 背包</h3>
       <span class="item-count">{{ itemCount }}件物品</span>
     </div>
 
@@ -67,7 +67,7 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
         :class="{ active: activeTab === tab.key }"
         @click="activeTab = tab.key"
       >
-        {{ tab.icon }} {{ tab.label }}
+        <Icon :name="tab.icon" /> {{ tab.label }}
       </button>
     </div>
 
@@ -83,7 +83,7 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
         :class="{ selected: selectedItem === item.itemId }"
         @click="useItem(item.itemId)"
       >
-        <div class="item-icon">{{ item.icon }}</div>
+        <div class="item-icon"><Icon :name="item.icon" /></div>
         <div class="item-body">
           <div class="item-name">{{ item.name }}</div>
           <div class="item-desc">{{ item.description }}</div>

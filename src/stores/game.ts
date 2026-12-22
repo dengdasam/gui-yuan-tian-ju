@@ -533,7 +533,7 @@ export const useGameStore = defineStore('game', () => {
         type: 'seed',
         quantity,
         description: `${crop.name}的种子，${crop.season.join('/')}季可种植。`,
-        icon: '🌰'
+        icon: 'nut'
       })
     }
 
@@ -594,7 +594,7 @@ export const useGameStore = defineStore('game', () => {
         } else {
           player.value.inventory.push({
             itemId: seedKey, name: `${crop.name}种子`, type: 'seed',
-            quantity, description: `${crop.name}的种子`, icon: '🌰'
+            quantity, description: `${crop.name}的种子`, icon: 'nut'
           })
         }
       }
@@ -924,7 +924,7 @@ export const useGameStore = defineStore('game', () => {
       }
     }
     
-    addLog(`🏆 成就解锁：【${achievement.title}】`, 'system')
+    addLog(`成就解锁：【${achievement.title}】`, 'system')
   }
 
   /** 装备称号 */
@@ -965,7 +965,7 @@ export const useGameStore = defineStore('game', () => {
     }
     if (leveled > 0) {
       player.value.stamina = Math.min(effectiveMaxStamina.value, player.value.stamina + 20)
-      addLog(`✨ 修为精进，升至 ${player.value.level} 级！获得技能点 +${leveled * 2}、属性点 +${leveled}`, 'system')
+      addLog(`修为精进，升至 ${player.value.level} 级！获得技能点 +${leveled * 2}、属性点 +${leveled}`, 'system')
       if (reason) addLog(`　（${reason}）`, 'system')
       checkAchievements()
     }
@@ -1484,7 +1484,7 @@ export const useGameStore = defineStore('game', () => {
               type: 'seed',
               quantity: effect.value,
               description: '',
-              icon: '🌰'
+              icon: 'nut'
             })
           }
         }
@@ -1767,7 +1767,7 @@ export const useGameStore = defineStore('game', () => {
         id: `cargo_first_tea`,
         title: '首批茶叶运货',
         description: '200斤桃源春茶运往襄州——这是打破王员外垄断的关键一役。',
-        route: '鹰嘴崖小道 → 襄州茶市',
+        route: '鹰嘴崖小道  襄州茶市',
         cargoType: '茶叶',
         value: 120,
         status: 'preparing',
@@ -2156,7 +2156,7 @@ export const useGameStore = defineStore('game', () => {
 
     player.value.inventory.push({
       itemId: 'wheat_seed', name: '小麦种子', type: 'seed', quantity: 5,
-      description: '老陈给的种子', icon: '🌰'
+      description: '老陈给的种子', icon: 'nut'
     })
 
     goToNode('prologue_start')

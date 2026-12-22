@@ -80,7 +80,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
 
 <template>
   <div class="npc-panel panel">
-    <h3 class="panel-title">👥 村中人</h3>
+    <h3 class="panel-title"><Icon name="people" /> 村中人</h3>
 
     <div class="npc-list">
       <div
@@ -90,7 +90,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
         :class="{ selected: selectedNPC === npc.id, expanded: showQuest && selectedNPC === npc.id }"
       >
         <div class="npc-main" @click="talk(npc.id)">
-          <div class="npc-avatar">{{ npc.icon }}</div>
+          <div class="npc-avatar"><Icon :name="npc.icon" /></div>
           <div class="npc-info">
             <div class="npc-name-row">
               <span class="npc-name">{{ npc.name }}</span>
@@ -110,14 +110,14 @@ function isPreferred(itemId: string, npcId: string): boolean {
                   @click.stop="toggleQuest(npc.id)"
                   :title="npc.sideQuests.find(q => q.stage > 0) ? '支线进行中' : '查看支线'"
                 >
-                  {{ npc.sideQuests.some(q => q.stage > 0) ? '📖' : '🕮' }}
+                  {{ npc.sideQuests.some(q => q.stage > 0) ? 'book-open' : 'clock' }}
                 </button>
                 <button
                   v-if="canChallenge(npc.id)"
                   class="challenge-inline-btn"
                   @click.stop="challenge(npc.id)"
                   title="村中闲戏（五子棋/围棋/猜拳/射箭）"
-                >🎲</button>
+                ><Icon name="dice" /></button>
               </div>
             </div>
           </div>
@@ -129,7 +129,7 @@ function isPreferred(itemId: string, npcId: string): boolean {
             <div class="quest-header">
               <span class="quest-title">{{ quest.title }}</span>
               <span class="quest-stage">
-                {{ quest.completed ? '✅ 已完成' : quest.stage > 0 ? `📖 第${quest.stage}/${quest.maxStage}阶段` : '🔒 未开启' }}
+                {{ quest.completed ? '已完成' : quest.stage > 0 ? `<Icon name="book-open" /> 第${quest.stage}/${quest.maxStage}阶段` : '未开启' }}
               </span>
             </div>
             <div class="quest-desc">{{ quest.description }}</div>
@@ -145,11 +145,11 @@ function isPreferred(itemId: string, npcId: string): boolean {
               </div>
               <div class="quest-threshold" v-if="quest.stage < quest.maxStage">
                 下一阶段需要好感度：{{ quest.affectionThreshold[quest.stage] || '?' }}
-                <span v-if="npc.affection >= (quest.affectionThreshold[quest.stage] || 999)" class="threshold-met">✓ 已满足</span>
+                <span v-if="npc.affection >= (quest.affectionThreshold[quest.stage] || 999)" class="threshold-met"><Icon name="check" /> 已满足</span>
                 <span v-else class="threshold-pending">（当前 {{ npc.affection }}）</span>
               </div>
             </div>
-            <div v-if="quest.completed" class="quest-reward">🎁 {{ quest.reward }}</div>
+            <div v-if="quest.completed" class="quest-reward"><Icon name="gift" /> {{ quest.reward }}</div>
           </div>
         </div>
       </div>
@@ -157,19 +157,19 @@ function isPreferred(itemId: string, npcId: string): boolean {
 
     <!-- NPC 对话气泡 -->
     <div v-if="npcDialogue && selectedNPC && !showQuest" class="npc-dialogue">
-      <span class="dialogue-avatar">{{ store.npcs.find(n => n.id === selectedNPC)?.icon }}</span>
+      <span class="dialogue-avatar"><Icon :name="store.npcs.find(n => n.id === selectedNPC)?.icon" /></span>
       <span class="dialogue-text">{{ npcDialogue }}</span>
       <div v-if="store.npcs.find(n => n.id === selectedNPC)?.met" class="gift-area">
         <div class="npc-action-buttons">
           <button
             class="btn btn-small gift-toggle"
             @click="openGiftPicker"
-          >送礼 🎁</button>
+          >送礼 <Icon name="gift" /></button>
           <button
             v-if="canChallenge(selectedNPC!)"
             class="btn btn-small challenge-btn"
             @click="challenge(selectedNPC!)"
-          >对弈 ♟️</button>
+          >对弈 <Icon name="pawn" /></button>
         </div>
 
         <!-- 礼物选择器 -->
@@ -184,10 +184,10 @@ function isPreferred(itemId: string, npcId: string): boolean {
             :class="{ preferred: selectedNPC && isPreferred(item.itemId, selectedNPC) }"
             @click="gift(selectedNPC!, item.itemId)"
           >
-            <span class="gift-icon">{{ item.icon }}</span>
+            <span class="gift-icon"><Icon :name="item.icon" /></span>
             <span class="gift-name">{{ item.name }}</span>
             <span class="gift-qty">×{{ item.quantity }}</span>
-            <span v-if="selectedNPC && isPreferred(item.itemId, selectedNPC)" class="gift-pref-badge">❤</span>
+            <span v-if="selectedNPC && isPreferred(item.itemId, selectedNPC)" class="gift-pref-badge"><Icon name="heart" /></span>
           </button>
         </div>
       </div>

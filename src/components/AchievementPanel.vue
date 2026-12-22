@@ -87,7 +87,7 @@ function getRarityClass(rarity: AchievementRarity): string {
 <template>
   <div class="achievement-panel">
     <div class="panel-header">
-      <h2>🏆 成就/称号</h2>
+      <h2><Icon name="trophy" /> 成就/称号</h2>
       <div class="completion-info">
         完成度: {{ unlockedCount }}/{{ totalCount }} ({{ completionRate }}%)
       </div>
@@ -96,7 +96,7 @@ function getRarityClass(rarity: AchievementRarity): string {
     <!-- 通知区 -->
     <div v-if="store.achievementState.notificationQueue.filter(n => !n.read).length > 0" class="notification-area">
       <div class="notification-header">
-        <span>🎉 新成就解锁！</span>
+        <span><Icon name="party" /> 新成就解锁！</span>
         <button class="btn-clear" @click="clearAllNotifications">清除已读</button>
       </div>
       <div
@@ -106,10 +106,10 @@ function getRarityClass(rarity: AchievementRarity): string {
         :class="getRarityClass(notif.rarity)"
         @click="closeNotification(notif.achievementId)"
       >
-        <span class="notif-icon">{{ achievements.find(a => a.id === notif.achievementId)?.icon || '🏆' }}</span>
+        <span class="notif-icon"><Icon :name="achievements.find(a => a.id === notif.achievementId)?.icon || 'trophy'" /></span>
         <span class="notif-title">{{ notif.title }}</span>
         <span class="notif-rarity">{{ getRarityLabel(notif.rarity) }}</span>
-        <span class="notif-close">✕</span>
+        <span class="notif-close"><Icon name="close" /></span>
       </div>
     </div>
 
@@ -121,7 +121,7 @@ function getRarityClass(rarity: AchievementRarity): string {
         :class="['tab-btn', { active: activeTab === tab }]"
         @click="activeTab = tab"
       >
-        {{ tab === 'achievements' ? '🏆 成就' : tab === 'titles' ? '👑 称号' : '📋 通知' }}
+        {{ tab === 'achievements' ? '成就' : tab === 'titles' ? '称号' : '通知' }}
       </button>
     </div>
 
@@ -149,14 +149,14 @@ function getRarityClass(rarity: AchievementRarity): string {
           :class="['achievement-card', { unlocked: isUnlocked(achievement.id) }, getRarityClass(achievement.rarity)]"
           @click="selectAchievement(achievement)"
         >
-          <div class="achievement-icon">{{ achievement.icon }}</div>
+          <div class="achievement-icon"><Icon :name="achievement.icon" /></div>
           <div class="achievement-info">
             <div class="achievement-title">{{ achievement.title }}</div>
             <div class="achievement-desc">{{ achievement.description }}</div>
             <div class="achievement-meta">
               <span :class="['rarity-badge', getRarityClass(achievement.rarity)]">{{ getRarityLabel(achievement.rarity) }}</span>
-              <span v-if="isUnlocked(achievement.id)" class="unlocked-badge">✅ 已解锁</span>
-              <span v-else class="locked-badge">🔒 未解锁</span>
+              <span v-if="isUnlocked(achievement.id)" class="unlocked-badge"><Icon name="check-circle" /> 已解锁</span>
+              <span v-else class="locked-badge"><Icon name="lock" /> 未解锁</span>
             </div>
           </div>
         </div>
@@ -165,7 +165,7 @@ function getRarityClass(rarity: AchievementRarity): string {
       <!-- 成就详情 -->
       <div v-if="selectedAchievement" class="detail-panel">
         <div class="detail-header">
-          <span class="detail-icon">{{ selectedAchievement.icon }}</span>
+          <span class="detail-icon"><Icon :name="selectedAchievement.icon" /></span>
           <div class="detail-title-area">
             <h3 :class="getRarityClass(selectedAchievement.rarity)">{{ selectedAchievement.title }}</h3>
             <span :class="['rarity-badge', getRarityClass(selectedAchievement.rarity)]">{{ getRarityLabel(selectedAchievement.rarity) }}</span>
@@ -176,9 +176,9 @@ function getRarityClass(rarity: AchievementRarity): string {
         <div class="detail-condition">达成条件: {{ selectedAchievement.condition }}</div>
         <div v-if="selectedAchievement.reward" class="detail-reward">
           奖励:
-          <span v-if="selectedAchievement.reward.gold"> 💰{{ selectedAchievement.reward.gold }}文</span>
-          <span v-if="selectedAchievement.reward.fame"> 📣{{ selectedAchievement.reward.fame }}声望</span>
-          <span v-if="selectedAchievement.reward.stamina"> ⚡{{ selectedAchievement.reward.stamina }}体力</span>
+          <span v-if="selectedAchievement.reward.gold"> <Icon name="coin" />{{ selectedAchievement.reward.gold }}文</span>
+          <span v-if="selectedAchievement.reward.fame"> <Icon name="megaphone" />{{ selectedAchievement.reward.fame }}声望</span>
+          <span v-if="selectedAchievement.reward.stamina"> <Icon name="bolt" />{{ selectedAchievement.reward.stamina }}体力</span>
         </div>
         <div v-if="isUnlocked(selectedAchievement.id)" class="detail-title-reward">
           解锁称号: <span class="title-link" @click="selectTitle(titles.find(t => t.id === selectedAchievement.titleId)!)">{{ titles.find(t => t.id === selectedAchievement.titleId)?.name }}</span>
@@ -207,15 +207,15 @@ function getRarityClass(rarity: AchievementRarity): string {
           :class="['title-card', { unlocked: title.unlocked, equipped: store.achievementState.currentTitleId === title.id }, getRarityClass(title.rarity)]"
           @click="selectTitle(title)"
         >
-          <div class="title-icon">{{ title.icon }}</div>
+          <div class="title-icon"><Icon :name="title.icon" /></div>
           <div class="title-info">
             <div class="title-name">{{ title.name }}</div>
             <div class="title-desc">{{ title.description }}</div>
             <div class="title-meta">
               <span :class="['rarity-badge', getRarityClass(title.rarity)]">{{ getRarityLabel(title.rarity) }}</span>
-              <span v-if="title.unlocked" class="unlocked-badge">✅ 已解锁</span>
-              <span v-else class="locked-badge">🔒 未解锁</span>
-              <span v-if="store.achievementState.currentTitleId === title.id" class="equipped-badge">👑 已装备</span>
+              <span v-if="title.unlocked" class="unlocked-badge"><Icon name="check-circle" /> 已解锁</span>
+              <span v-else class="locked-badge"><Icon name="lock" /> 未解锁</span>
+              <span v-if="store.achievementState.currentTitleId === title.id" class="equipped-badge"><Icon name="crown" /> 已装备</span>
             </div>
           </div>
         </div>
@@ -224,7 +224,7 @@ function getRarityClass(rarity: AchievementRarity): string {
       <!-- 称号详情 -->
       <div v-if="selectedTitle" class="detail-panel">
         <div class="detail-header">
-          <span class="detail-icon">{{ selectedTitle.icon }}</span>
+          <span class="detail-icon"><Icon :name="selectedTitle.icon" /></span>
           <div class="detail-title-area">
             <h3 :class="getRarityClass(selectedTitle.rarity)">{{ selectedTitle.name }}</h3>
             <span :class="['rarity-badge', getRarityClass(selectedTitle.rarity)]">{{ getRarityLabel(selectedTitle.rarity) }}</span>
@@ -266,7 +266,7 @@ function getRarityClass(rarity: AchievementRarity): string {
         :key="notif.achievementId"
         :class="['notification-item', getRarityClass(notif.rarity), { read: notif.read }]"
       >
-        <span class="notif-icon">{{ achievements.find(a => a.id === notif.achievementId)?.icon || '🏆' }}</span>
+        <span class="notif-icon"><Icon :name="achievements.find(a => a.id === notif.achievementId)?.icon || 'trophy'" /></span>
         <div class="notif-content">
           <div class="notif-title">{{ notif.title }}</div>
           <div class="notif-day">第{{ notif.day }}天解锁</div>

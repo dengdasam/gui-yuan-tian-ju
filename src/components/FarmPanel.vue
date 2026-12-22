@@ -112,10 +112,10 @@ function batchPlant() {
 <template>
   <div class="farm-panel panel">
     <div class="panel-header flex-between">
-      <h3 class="panel-title">🌾 我的田地</h3>
+      <h3 class="panel-title"><Icon name="grain" /> 我的田地</h3>
       <div class="header-right">
         <span class="land-count">{{ store.plantedLands.length }}/{{ store.farmLands.length }} 块已种</span>
-        <button class="btn btn-tiny" @click="openBatch">⚒ 一键操作</button>
+        <button class="btn btn-tiny" @click="openBatch"><Icon name="hammer" /> 一键操作</button>
         <button
           v-if="store.farmLands.length < maxLands"
           class="btn btn-tiny"
@@ -151,7 +151,7 @@ function batchPlant() {
         <div class="land-info">
           <span class="land-name">田 {{ land.id + 1 }}</span>
           <span v-if="land.crop" class="land-crop">
-            {{ getCropIcon(land.crop) }} {{ getCropName(land.crop) }}
+            <Icon :name="getCropIcon(land.crop)" /> {{ getCropName(land.crop) }}
           </span>
           <span v-else class="land-empty">空闲</span>
         </div>
@@ -175,15 +175,15 @@ function batchPlant() {
             v-if="land.crop && toolItems.length > 0"
             class="btn btn-tiny btn-tool"
             @click="showToolMenu = showToolMenu === land.id ? null : land.id"
-          >🔧</button>
+          ><Icon name="wrench" /></button>
         </div>
 
         <!-- 工具菜单 -->
         <div v-if="showToolMenu === land.id" class="tool-menu">
           <div v-for="item in toolItems" :key="item.itemId" class="tool-menu-item"
             @click="store.useShopItem(item.itemId, land.id); showToolMenu = null">
-            <span>{{ item.icon }} {{ item.name }} ×{{ item.quantity }}</span>
-            <span class="tool-use-label">使用 →</span>
+            <span><Icon :name="item.icon" /> {{ item.name }} ×{{ item.quantity }}</span>
+            <span class="tool-use-label">使用 <Icon name="arrow-right" /></span>
           </div>
           <button class="btn btn-tiny" @click="showToolMenu = null" style="width:100%;margin-top:4px">关闭</button>
         </div>
@@ -203,7 +203,7 @@ function batchPlant() {
             class="crop-option card"
             @click="doPlant(crop.id)"
           >
-            <span class="crop-icon">{{ crop.icon }}</span>
+            <span class="crop-icon"><Icon :name="crop.icon" /></span>
             <div class="crop-info">
               <span class="crop-name">{{ crop.name }}</span>
               <span class="crop-desc">种子 {{ crop.buySeedPrice }}文 | {{ crop.growthDays }}天成熟</span>
@@ -219,8 +219,8 @@ function batchPlant() {
       <div v-if="showBatch" class="ui-modal-overlay" @click.self="showBatch = false">
         <div class="ui-modal">
           <div class="ui-modal-title">
-            <span>⚒ 一键农事</span>
-            <button class="ui-modal-close" @click="showBatch = false">✕</button>
+            <span><Icon name="hammer" /> 一键农事</span>
+            <button class="ui-modal-close" @click="showBatch = false"><Icon name="close" /></button>
           </div>
 
           <p class="ui-modal-note">
@@ -230,7 +230,7 @@ function batchPlant() {
 
           <div class="batch-row">
             <div>
-              <div class="batch-title">🌾 一键收获</div>
+              <div class="batch-title"><Icon name="grain" /> 一键收获</div>
               <div class="batch-desc">{{ readyLands.length }} 块已成熟 · 全部收获需 {{ readyLands.length * 10 }} 体力</div>
             </div>
             <button class="btn btn-small btn-gold" :disabled="readyLands.length === 0 || affordableActions === 0" @click="batchHarvest">
@@ -240,7 +240,7 @@ function batchPlant() {
 
           <div class="batch-row">
             <div>
-              <div class="batch-title">🌱 一键播种</div>
+              <div class="batch-title"><Icon name="sprout" /> 一键播种</div>
               <div class="batch-desc">{{ emptyLands.length }} 块空闲 · 选好作物后种满空闲田</div>
             </div>
             <button class="btn btn-small" :disabled="emptyLands.length === 0 || affordableActions === 0 || !batchCropId" @click="batchPlant">
@@ -252,7 +252,7 @@ function batchPlant() {
             <label class="batch-label">批量播种作物（当季）</label>
             <select v-model="batchCropId" class="batch-select">
               <option v-for="c in batchCrops" :key="c.id" :value="c.id">
-                {{ c.icon }} {{ c.name }} · 种子 {{ c.buySeedPrice }}文 · {{ c.growthDays }}天
+                <Icon :name="c.icon" /> {{ c.name }} · 种子 {{ c.buySeedPrice }}文 · {{ c.growthDays }}天
               </option>
             </select>
           </div>

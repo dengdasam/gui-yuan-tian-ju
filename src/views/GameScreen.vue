@@ -128,7 +128,7 @@ function doRest() {
               :class="{ active: activeGroup.key === g.key }"
               @click="selectGroup(g.key)"
             >
-              {{ g.icon }} {{ g.label }}
+              <Icon :name="g.icon" /> {{ g.label }}
               <span v-if="groupBadge(g.key) > 0" class="nav-badge">{{ groupBadge(g.key) }}</span>
             </button>
             <button class="nav-map-btn" title="打开村居导览" @click="showMapMenu = true">▦ 地图</button>
@@ -147,7 +147,7 @@ function doRest() {
               :class="{ active: activeRightTab === p.key }"
               @click="selectPanel(p.key)"
             >
-              {{ p.icon }} {{ p.label }}
+              <Icon :name="p.icon" /> {{ p.label }}
               <span v-if="badgeFor(p.key) > 0" class="nav-badge">{{ badgeFor(p.key) }}</span>
             </button>
             <button

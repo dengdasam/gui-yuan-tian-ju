@@ -18,8 +18,8 @@ function pickTheme(key: (typeof THEMES)[number]['key']) {
     <div v-if="show" class="ui-modal-overlay" @click.self="emit('close')">
       <div class="ui-modal settings-modal">
         <div class="ui-modal-title">
-          <span>⚙ 外观与设置</span>
-          <button class="ui-modal-close" @click="emit('close')">✕</button>
+          <span><Icon name="settings" /> 外观与设置</span>
+          <button class="ui-modal-close" @click="emit('close')"><Icon name="close" /></button>
         </div>
 
         <div class="setting-block">
@@ -72,7 +72,7 @@ function pickTheme(key: (typeof THEMES)[number]['key']) {
         </div>
 
         <div class="ui-modal-actions">
-          <button class="btn" @click="emit('open-save')">📜 存档管理</button>
+          <button class="btn" @click="emit('open-save')"><Icon name="scroll" /> 存档管理</button>
           <button class="btn btn-primary" @click="emit('close')">完成</button>
         </div>
       </div>

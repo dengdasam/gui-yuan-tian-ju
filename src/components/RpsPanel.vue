@@ -11,11 +11,11 @@ const opponent = computed(() =>
 )
 
 const hands: { id: RpsHand; icon: string; name: string }[] = [
-  { id: 'rock', icon: '✊', name: '石头' },
-  { id: 'scissors', icon: '✌️', name: '剪刀' },
-  { id: 'paper', icon: '🖐️', name: '布' }
+  { id: 'rock', icon: 'fist', name: '石头' },
+  { id: 'scissors', icon: 'hand', name: '剪刀' },
+  { id: 'paper', icon: 'hand', name: '布' }
 ]
-const handIcon = (h: RpsHand | null) => hands.find(x => x.id === h)?.icon || '❔'
+const handIcon = (h: RpsHand | null) => hands.find(x => x.id === h)?.icon || 'question'
 const handName = (h: RpsHand | null) => hands.find(x => x.id === h)?.name || '？'
 
 function getBias(): number {
@@ -74,7 +74,7 @@ onMounted(() => reset())
     <div class="rps-arena">
       <div class="rps-side">
         <div class="rps-label">你</div>
-        <div class="rps-hand">{{ state.playerHand ? handIcon(state.playerHand) : '❔' }}</div>
+        <div class="rps-hand"><Icon :name="state.playerHand ? handIcon(state.playerHand) : 'question'" /></div>
         <div class="rps-hand-name">{{ handName(state.playerHand) }}</div>
       </div>
       <div class="rps-vs">
@@ -85,25 +85,25 @@ onMounted(() => reset())
       </div>
       <div class="rps-side">
         <div class="rps-label">{{ opponent?.name || '对手' }}</div>
-        <div class="rps-hand">{{ state.aiHand ? handIcon(state.aiHand) : '❔' }}</div>
+        <div class="rps-hand"><Icon :name="state.aiHand ? handIcon(state.aiHand) : 'question'" /></div>
         <div class="rps-hand-name">{{ handName(state.aiHand) }}</div>
       </div>
     </div>
 
     <div class="rps-controls" v-if="state.status === 'playing' && state.playerHand === null">
       <button v-for="h in hands" :key="h.id" class="rps-btn" @click="handlePlay(h.id)">
-        <span class="rps-btn-icon">{{ h.icon }}</span>
+        <span class="rps-btn-icon"><Icon :name="h.icon" /></span>
         <span class="rps-btn-name">{{ h.name }}</span>
       </button>
     </div>
 
     <div class="rps-next" v-else-if="state.status === 'playing'">
-      <button class="btn btn-small" @click="handleNext">下一局 →</button>
+      <button class="btn btn-small" @click="handleNext">下一局 <Icon name="arrow-right" /></button>
     </div>
 
     <div v-else class="mini-result">
       <div class="mini-result-text">
-        {{ state.status === 'player_win' ? '🎉 三局占先，你赢了！' : state.status === 'ai_win' ? `${opponent?.name || '对手'}技高一筹，再来？` : '平分秋色，握手言和。' }}
+        {{ state.status === 'player_win' ? '三局占先，你赢了！' : state.status === 'ai_win' ? `${opponent?.name || '对手'}技高一筹，再来？` : '平分秋色，握手言和。' }}
       </div>
       <button class="btn btn-small" @click="handleNext">再来一轮</button>
     </div>

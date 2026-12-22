@@ -10,7 +10,7 @@ export const crops: Crop[] = [
     buySeedPrice: 10,
     baseSellPrice: 25,
     yield: 20,
-    icon: '🌾'
+    icon: 'grain'
   },
   {
     id: 'rice',
@@ -21,7 +21,7 @@ export const crops: Crop[] = [
     buySeedPrice: 15,
     baseSellPrice: 35,
     yield: 25,
-    icon: '🍚'
+    icon: 'rice'
   },
   {
     id: 'cabbage',
@@ -32,7 +32,7 @@ export const crops: Crop[] = [
     buySeedPrice: 5,
     baseSellPrice: 15,
     yield: 15,
-    icon: '🥬'
+    icon: 'cabbage'
   },
   {
     id: 'tea',
@@ -43,7 +43,7 @@ export const crops: Crop[] = [
     buySeedPrice: 30,
     baseSellPrice: 80,
     yield: 8,
-    icon: '🍵'
+    icon: 'tea'
   },
   {
     id: 'ginseng',
@@ -54,7 +54,7 @@ export const crops: Crop[] = [
     buySeedPrice: 50,
     baseSellPrice: 200,
     yield: 3,
-    icon: '🌿'
+    icon: 'herb'
   },
   {
     id: 'cotton',
@@ -65,7 +65,7 @@ export const crops: Crop[] = [
     buySeedPrice: 12,
     baseSellPrice: 30,
     yield: 18,
-    icon: '☁️'
+    icon: 'cotton'
   },
   {
     id: 'herb',
@@ -76,7 +76,7 @@ export const crops: Crop[] = [
     buySeedPrice: 8,
     baseSellPrice: 22,
     yield: 10,
-    icon: '🌱'
+    icon: 'sprout'
   },
   {
     id: 'grape',
@@ -87,7 +87,7 @@ export const crops: Crop[] = [
     buySeedPrice: 40,
     baseSellPrice: 90,
     yield: 12,
-    icon: '🍇'
+    icon: 'grape'
   }
 ]
 
