@@ -76,6 +76,21 @@ function getLandProgress(land: typeof store.farmLands[0]) {
   return getPlantProgress(land, store.totalDays)
 }
 
+/** 网格方块里展示的状态：空闲 / 生长中 / 可收获 */
+function landState(land: typeof store.farmLands[0]): 'empty' | 'growing' | 'ready' {
+  if (!land.crop) return 'empty'
+  return land.ready ? 'ready' : 'growing'
+}
+
+/** 网格里选中的地块（点击格子后在下方显示详情与操作） */
+const selectedLandId = ref<number | null>(null)
+function selectLand(landId: number) {
+  selectedLandId.value = selectedLandId.value === landId ? null : landId
+}
+const activeLand = computed(() =>
+  store.farmLands.find(l => l.id === selectedLandId.value) ?? null
+)
+
 const readyLands = computed(() => store.farmLands.filter(l => l.ready))
 const emptyLands = computed(() => store.farmLands.filter(l => !l.crop))
 const affordableActions = computed(() => Math.floor(store.player.stamina / 10))
@@ -228,54 +243,72 @@ function batchPlant() {
       <button class="btn btn-small" @click="showExpand = false">取消</button>
     </div>
 
-    <!-- 田地列表 -->
-    <div class="lands">
-      <div
+    <!-- 田地网格（对齐桃源乡：方块格子，一眼看清几块田） -->
+    <div class="lands-grid" :style="{ gridTemplateColumns: `repeat(3, minmax(0, 1fr))` }">
+      <button
         v-for="land in store.farmLands"
         :key="land.id"
-        class="land-item"
-        :class="{ ready: land.ready, planted: land.crop && !land.ready }"
+        class="land-plot"
+        :class="[landState(land), { selected: selectedLandId === land.id }]"
+        :title="`田 ${land.id + 1}${land.crop ? ' · ' + getCropName(land.crop) : ' · 空闲'}`"
+        @click="selectLand(land.id)"
       >
-        <div class="land-info">
-          <span class="land-name">田 {{ land.id + 1 }}</span>
-          <span v-if="land.crop" class="land-crop">
-            <Icon :name="getCropIcon(land.crop)" /> {{ getCropName(land.crop) }}
-          </span>
-          <span v-else class="land-empty">空闲</span>
-        </div>
+        <span class="plot-icon">
+          <Icon v-if="land.crop" :name="getCropIcon(land.crop)" />
+          <Icon v-else name="sprout" />
+        </span>
+        <span class="plot-name">
+          {{ land.crop ? getCropName(land.crop) : '空闲' }}
+        </span>
+        <span class="plot-idx">{{ land.id + 1 }}</span>
+        <!-- 生长进度：只在生长中显示 -->
+        <span
+          v-if="landState(land) === 'growing'"
+          class="plot-progress"
+          :style="{ width: getLandProgress(land) + '%' }"
+        ></span>
+        <span v-if="landState(land) === 'ready'" class="plot-ready-dot"></span>
+      </button>
+    </div>
 
-        <!-- 进度条 -->
-        <div v-if="land.crop && !land.ready" class="progress-bar">
-          <div class="progress-fill" :style="{ width: getLandProgress(land) + '%' }"></div>
-          <span class="progress-text">{{ getLandProgress(land) }}%</span>
-        </div>
-
-        <div class="land-actions">
-          <button v-if="!land.crop" class="btn btn-small" @click="openPlant(land.id)">
-            种植
-          </button>
-          <button v-else-if="land.ready" class="btn btn-small btn-gold" @click="doHarvest(land.id)">
-            收获
-          </button>
-          <div v-else class="growing-badge">生长中</div>
-          <!-- 工具使用入口 -->
-          <button
-            v-if="land.crop && toolItems.length > 0"
-            class="btn btn-tiny btn-tool"
-            @click="showToolMenu = showToolMenu === land.id ? null : land.id"
-          ><Icon name="wrench" /></button>
-        </div>
-
-        <!-- 工具菜单 -->
-        <div v-if="showToolMenu === land.id" class="tool-menu">
-          <div v-for="item in toolItems" :key="item.itemId" class="tool-menu-item"
-            @click="store.useShopItem(item.itemId, land.id); showToolMenu = null">
-            <span><Icon :name="item.icon" /> {{ item.name }} ×{{ item.quantity }}</span>
-            <span class="tool-use-label">使用 <Icon name="arrow-right" /></span>
-          </div>
-          <button class="btn btn-tiny" @click="showToolMenu = null" style="width:100%;margin-top:4px">关闭</button>
-        </div>
+    <!-- 选中地块的详情与操作 -->
+    <div v-if="activeLand" class="land-detail">
+      <div class="detail-head">
+        <span class="detail-name">
+          <Icon :name="activeLand.crop ? getCropIcon(activeLand.crop) : 'sprout'" />
+          田 {{ activeLand.id + 1 }}
+          <template v-if="activeLand.crop"> · {{ getCropName(activeLand.crop) }}</template>
+          <template v-else> · 空闲</template>
+        </span>
+        <span class="detail-state">
+          <template v-if="landState(activeLand) === 'empty'">未种植</template>
+          <template v-else-if="landState(activeLand) === 'growing'">生长中 {{ getLandProgress(activeLand) }}%</template>
+          <template v-else>可收获</template>
+        </span>
       </div>
+      <div class="detail-actions">
+        <button v-if="landState(activeLand) === 'empty'" class="btn btn-small" @click="openPlant(activeLand.id)">
+          种植
+        </button>
+        <button v-else-if="landState(activeLand) === 'ready'" class="btn btn-small btn-gold" @click="doHarvest(activeLand.id)">
+          收获
+        </button>
+        <button
+          v-if="activeLand.crop && toolItems.length > 0"
+          class="btn btn-small"
+          @click="showToolMenu = activeLand.id"
+        ><Icon name="wrench" /> 用工具</button>
+      </div>
+    </div>
+
+    <!-- 工具菜单 -->
+    <div v-if="showToolMenu !== null" class="tool-menu">
+      <div v-for="item in toolItems" :key="item.itemId" class="tool-menu-item"
+        @click="store.useShopItem(item.itemId, showToolMenu); showToolMenu = null">
+        <span><Icon :name="item.icon" /> {{ item.name }} ×{{ item.quantity }}</span>
+        <span class="tool-use-label">使用 <Icon name="arrow-right" /></span>
+      </div>
+      <button class="btn btn-small" @click="showToolMenu = null" style="width:100%;margin-top:4px">关闭</button>
     </div>
 
     <!-- 种植弹窗 -->
@@ -445,80 +478,141 @@ function batchPlant() {
   color: var(--gold);
 }
 
-.lands {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* 田地网格：3 列方块，像桃源乡的 6×6 田庄 */
+.lands-grid {
+  display: grid;
+  gap: 6px;
 }
 
-.land-item {
+.land-plot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
+  background: var(--bg-paper);
+  color: var(--text-secondary);
+  cursor: pointer;
+  overflow: hidden;
+  font-family: var(--font-game);
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.land-plot:hover { border-color: color-mix(in srgb, var(--gold) 60%, transparent); }
+.land-plot.ready { border-color: var(--gold); background: var(--bg-elevated); }
+.land-plot.selected { border-color: var(--gold); background: var(--bg-elevated); }
+.land-plot.growing { color: var(--green); }
+
+.plot-icon {
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink);
+}
+.land-plot.ready .plot-icon { color: var(--gold-dark); }
+.land-plot.growing .plot-icon { color: var(--green); }
+
+.plot-name {
+  font-size: 10px;
+  line-height: 1.3;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.7;
+}
+
+.plot-idx {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.plot-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--green);
+  transition: width 0.4s ease;
+}
+
+.plot-ready-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* 选中地块详情 */
+.land-detail {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
+  background: var(--bg-paper);
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
-  background: var(--bg-paper);
-  transition: all 0.2s ease;
 }
-.land-item.ready {
-  border-color: var(--gold-light);
-  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-elevated));
-}
-.land-item.planted {
-  border-color: var(--green-light);
-}
-
-.land-info {
+.detail-head {
   display: flex;
   align-items: center;
-  gap: 10px;
-}
-
-.land-name {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  min-width: 36px;
-}
-
-.land-crop {
-  font-size: 14px;
-  color: var(--ink);
-}
-
-.land-empty {
-  font-size: 13px;
-  color: var(--text-muted);
-  font-style: italic;
-}
-
-.progress-bar {
-  position: relative;
-  height: 6px;
-  background: var(--border-light);
-  border-radius: 3px;
-  overflow: hidden;
-}
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--green-light), var(--green));
-  border-radius: 3px;
-  transition: width 0.5s ease;
-}
-.progress-text {
-  display: none;
-}
-
-.land-actions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.growing-badge {
+  justify-content: space-between;
   font-size: 12px;
-  color: var(--green);
-  font-style: italic;
+}
+.detail-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 12px;
+}
+.detail-state {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.detail-actions {
+  display: flex;
+  gap: 6px;
+}
+.detail-actions .btn { flex: 1; }
+
+.tool-menu {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tool-menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: 2px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.tool-menu-item:hover { background: var(--bg-elevated); }
+.tool-use-label {
+  color: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
 /* 种植弹窗 */

@@ -264,8 +264,8 @@ function doRest() {
 }
 
 .panel-right {
-  width: 400px;
-  min-width: 400px;
+  width: 440px;
+  min-width: 440px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -275,10 +275,10 @@ function doRest() {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 6px;
+  padding: 5px;
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   margin-bottom: 8px;
 }
 .nav-groups, .nav-sub-row {
@@ -287,10 +287,10 @@ function doRest() {
   align-items: center;
 }
 .nav-group-btn, .nav-sub-btn, .nav-map-btn, .nav-flip {
-  font-family: var(--font-body);
+  font-family: var(--font-game);
   cursor: pointer;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: 2px;
   transition: all 0.15s;
   white-space: nowrap;
 }
@@ -300,21 +300,21 @@ function doRest() {
   padding: 5px 4px;
   background: var(--bg-primary);
   color: var(--text-secondary);
-  border-color: var(--border-light);
+  border-color: color-mix(in srgb, var(--gold) 25%, transparent);
   position: relative;
 }
 .nav-group-btn:hover { border-color: var(--gold); color: var(--ink); }
 .nav-group-btn.active {
-  background: var(--ink);
-  color: var(--text-inverse);
-  border-color: var(--ink);
+  background: var(--gold);
+  color: #1a1917;
+  border-color: var(--gold);
 }
 .nav-map-btn {
   font-size: 11px;
   padding: 5px 8px;
   background: var(--bg-elevated);
   color: var(--ink-light);
-  border-color: var(--border-color);
+  border-color: color-mix(in srgb, var(--gold) 25%, transparent);
 }
 .nav-map-btn:hover { border-color: var(--gold); color: var(--ink); }
 .nav-sub-btn {
@@ -326,9 +326,9 @@ function doRest() {
 }
 .nav-sub-btn:hover { color: var(--ink); background: var(--bg-primary); }
 .nav-sub-btn.active {
-  background: var(--bg-elevated);
-  color: var(--ink);
-  border-color: var(--gold-light);
+  background: var(--gold);
+  color: #1a1917;
+  border-color: var(--gold);
   font-weight: 600;
 }
 .nav-flip {
@@ -349,7 +349,7 @@ function doRest() {
   min-width: 14px;
   height: 14px;
   padding: 0 3px;
-  border-radius: 7px;
+  border-radius: 2px;
   background: var(--red);
   color: #fff;
   font-size: 10px;

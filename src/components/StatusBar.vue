@@ -99,40 +99,40 @@ const timeBarClass = computed(() => {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  padding: 8px 16px;
+  padding: 5px 14px;
   background: var(--bg-panel);
-  border-bottom: 1px solid var(--border-light);
-  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
   z-index: 10;
-  gap: 6px 12px;
+  gap: 4px 12px;
 }
 
 .status-left, .status-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .status-item {
   display: flex;
   align-items: center;
-  gap: 5px;
-  font-size: 13px;
+  gap: 4px;
+  font-size: 12px;
   color: var(--text-secondary);
+  font-family: var(--font-game);
 }
 
-.status-icon { font-size: 15px; }
-.season-icon { font-size: 17px; }
+.status-icon { font-size: 14px; }
+.season-icon { font-size: 16px; }
 
 .date-button {
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-family: var(--font-game);
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 4px;
+  border-radius: 2px;
   padding: 2px 6px;
   cursor: pointer;
   transition: all 0.15s;
@@ -177,11 +177,11 @@ const timeBarClass = computed(() => {
 .bar-warn { background: var(--gold); }
 .bar-danger { background: var(--red); }
 
-.icon-btn { padding: 4px 10px; font-size: 14px; }
+.icon-btn { padding: 4px 8px; font-size: 13px; }
 .btn-save { background: var(--green); color: #fff; border-color: var(--green); }
-.btn-save:hover { background: var(--ink-light); border-color: var(--ink-light); }
+.btn-save:hover { background: var(--ink-light); border-color: var(--ink-light); color: #fff; }
 .btn-rest { background: var(--ink); color: var(--text-inverse); border-color: var(--ink); }
-.btn-rest:hover { background: var(--ink-light); border-color: var(--ink-light); }
+.btn-rest:hover { background: var(--ink-light); border-color: var(--ink-light); color: var(--text-inverse); }
 
 @media (max-width: 900px) {
   .desktop-only { display: none; }

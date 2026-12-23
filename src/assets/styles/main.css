@@ -1,6 +1,15 @@
 /* ============================================
-   归园田居 - 古风水墨主题
+   归园田居 - 水墨像素（水墨底 + 像素风操作层）
    ============================================ */
+
+/* zpix 像素字体（操作层与界面文字），与桃源乡同一套像素语言 */
+@font-face {
+  font-family: 'zpix';
+  src: url('../fonts/zpix.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
   --bg-primary: #f5f0e8;
@@ -40,16 +49,19 @@
   --font-body: 'Noto Serif SC', serif;
   --font-heading: 'Noto Serif SC', serif;
   --font-ui: 'Noto Serif SC', serif;
+  /* 操作层像素字体（按钮、标签、数值） */
+  --font-game: 'zpix', 'Noto Serif SC', monospace;
   --paper: #faf6ee;
   --ink-muted: #8b7355;
   --bg-light: #f0ede3;
   --gold-dark: #a88234;
   --gold-bg: #f5ead0;
 
-  --radius: 8px;
-  --radius-lg: 16px;
-  --shadow: 0 4px 20px rgba(44, 36, 22, 0.08);
-  --shadow-lg: 0 8px 40px rgba(44, 36, 22, 0.12);
+  /* 像素风统一圆角：面板 2px、按钮 2px、小标签 2px，全站只用这两级 */
+  --radius: 2px;
+  --radius-lg: 2px;
+  --shadow: none;
+  --shadow-lg: none;
 }
 
 * {
@@ -72,83 +84,104 @@ body {
   overflow: hidden;
   user-select: none;
   -webkit-font-smoothing: antialiased;
+  /* 像素渲染：关闭抗锯齿，让 zpix 的像素边缘保持锐利 */
+  image-rendering: pixelated;
 }
 
 /* ========== 通用组件 ========== */
 
+/* 像素风按钮：2px 圆角、1px 细边、12px 字号，悬停变实心强调色（对齐桃源乡） */
 .btn {
-  font-family: var(--font-ui);
-  font-size: 15px;
-  padding: 10px 24px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
-  background: var(--bg-paper);
-  color: var(--ink);
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-game);
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
+  background: var(--bg-panel);
+  color: var(--text-primary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s, color 0.15s;
   letter-spacing: 0.5px;
 }
 .btn:hover {
-  background: var(--ink);
-  color: var(--text-inverse);
-  border-color: var(--ink);
+  background: var(--gold);
+  color: #1a1917;
+  border-color: var(--gold);
 }
-.btn:active { transform: scale(0.97); }
+.btn:active { opacity: 0.8; }
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.btn:disabled:hover,
+.btn[disabled]:hover {
+  background: var(--bg-panel);
+  color: var(--text-primary);
+  border-color: color-mix(in srgb, var(--gold) 30%, transparent);
+}
 
 .btn-primary {
-  background: var(--ink);
-  color: var(--text-inverse);
-  border-color: var(--ink);
+  background: var(--gold);
+  color: #1a1917;
+  border-color: var(--gold);
 }
 .btn-primary:hover {
-  background: var(--ink-light);
+  background: var(--gold-dark);
+  border-color: var(--gold-dark);
+  color: #fff;
 }
 
 .btn-gold {
-  background: linear-gradient(135deg, var(--gold), #b8933a);
-  color: #fff;
+  background: var(--gold);
+  color: #1a1917;
   border-color: var(--gold);
 }
 .btn-gold:hover {
-  background: linear-gradient(135deg, #b8933a, var(--gold));
+  background: var(--gold-dark);
+  border-color: var(--gold-dark);
+  color: #fff;
 }
 
 .btn-small {
-  font-size: 13px;
-  padding: 6px 14px;
+  font-size: 11px;
+  padding: 5px 10px;
 }
 
+/* 像素风面板：2px 圆角、1px 细边、无投影（对齐桃源乡 game-panel） */
 .panel {
   background: var(--bg-panel);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
+  padding: 16px;
 }
 
 .card {
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
-  padding: 16px;
-  transition: all 0.2s ease;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
+  padding: 12px;
+  transition: border-color 0.15s, background-color 0.15s;
   cursor: pointer;
 }
 .card:hover {
-  box-shadow: var(--shadow);
-  border-color: var(--gold-light);
-  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: var(--bg-elevated);
 }
 
 /* ========== 滚动条 ========== */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-color);
-  border-radius: 3px;
+  background: var(--text-muted);
+  border-radius: 2px;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
 
 /* ========== 动画 ========== */
 @keyframes fadeIn {

@@ -151,7 +151,7 @@ const weatherEffectText = computed(() => {
   overflow: hidden;
   flex-shrink: 0;
   margin-bottom: 8px;
-  border: 1px solid var(--border-light);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
 .stars { position: absolute; inset: 0 0 45% 0; pointer-events: none; z-index: 2; }
@@ -256,8 +256,9 @@ const weatherEffectText = computed(() => {
   font-size: 11px;
   color: var(--text-primary);
   background: var(--bg-panel);
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
+  font-family: var(--font-game);
   letter-spacing: 0.5px;
 }
 .hud-effect {
@@ -266,9 +267,10 @@ const weatherEffectText = computed(() => {
   gap: 3px;
   padding: 2px 8px;
   font-size: 10px;
-  border-radius: 10px;
+  border-radius: 2px;
+  font-family: var(--font-game);
   background: var(--bg-panel);
-  border: 1px solid var(--border-color);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
   color: var(--text-muted);
   letter-spacing: 0.3px;
 }
@@ -285,8 +287,9 @@ const weatherEffectText = computed(() => {
   font-size: 12px;
   color: var(--text-primary);
   background: var(--bg-panel);
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
+  font-family: var(--font-game);
   letter-spacing: 2px;
   white-space: nowrap;
 }
