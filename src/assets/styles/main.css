@@ -57,6 +57,13 @@
   --gold-dark: #a88234;
   --gold-bg: #f5ead0;
 
+  /* 稀有度色（成就/称号） */
+  --rarity-common: #9d9d9d;
+  --rarity-uncommon: #1eff00;
+  --rarity-rare: #0070dd;
+  --rarity-epic: #a335ee;
+  --rarity-legendary: #ff8000;
+
   /* 像素风统一圆角：面板 2px、按钮 2px、小标签 2px，全站只用这两级 */
   --radius: 2px;
   --radius-lg: 2px;
@@ -237,21 +244,9 @@ body {
   animation: textReveal 0.6s ease forwards;
 }
 
-/* 选项按钮悬停效果 */
+/* 选项按钮悬停效果（像素风：去掉扫光渐变动画） */
 .choice-btn {
   position: relative;
-  overflow: hidden;
-}
-.choice-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(201, 168, 76, 0.15), transparent);
-  transform: translateX(-100%);
-  transition: transform 0.5s;
-}
-.choice-btn:hover::after {
-  transform: translateX(100%);
 }
 
 /* 季节过渡色 */
@@ -360,14 +355,14 @@ body {
   gap: 10px;
   max-width: 320px;
   padding: 9px 14px;
-  font-size: 13px;
+  font-family: var(--font-game);
+  font-size: 12px;
   line-height: 1.5;
   background: var(--bg-panel);
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-left: 3px solid var(--blue);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-left: 2px solid var(--blue);
+  border-radius: 2px;
   animation: toastIn 0.22s ease forwards;
 }
 .ui-toast.kind-success { border-left-color: var(--green); }
@@ -378,8 +373,9 @@ body {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 14px;
+  font-size: 13px;
   padding: 0 2px;
+  font-family: var(--font-game);
 }
 .ui-toast-close:hover { color: var(--ink); }
 @keyframes toastIn {
@@ -406,48 +402,52 @@ body {
   overflow-y: auto;
   background: var(--bg-panel);
   color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  padding: 20px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
+  padding: 18px;
   position: relative;
 }
 .ui-modal-title {
-  font-size: 17px;
+  font-family: var(--font-game);
+  font-size: 12px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--gold);
   margin-bottom: 14px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 .ui-modal-close {
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
+  font-family: var(--font-game);
   color: var(--text-muted);
-  font-size: 18px;
+  font-size: 14px;
   cursor: pointer;
   line-height: 1;
+  padding: 2px 5px;
+  border-radius: 2px;
 }
-.ui-modal-close:hover { color: var(--ink); }
+.ui-modal-close:hover { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 30%, transparent); }
 .ui-modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid var(--border-light);
+  border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
 }
 .ui-modal-note {
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.7;
   color: var(--text-muted);
   padding: 10px 12px;
   background: var(--bg-primary);
-  border-left: 3px solid var(--gold-light);
-  border-radius: 4px;
+  border-left: 2px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  border-radius: 2px;
+  font-family: var(--font-game);
 }
 
 /* ========== 空状态 ========== */
@@ -461,14 +461,14 @@ body {
   text-align: center;
   color: var(--text-muted);
 }
-.ui-empty-icon { font-size: 28px; opacity: 0.65; }
-.ui-empty-title { font-size: 14px; color: var(--text-secondary); }
-.ui-empty-hint { font-size: 12px; }
+.ui-empty-icon { font-size: 22px; opacity: 0.65; }
+.ui-empty-title { font-family: var(--font-game); font-size: 12px; color: var(--text-secondary); }
+.ui-empty-hint { font-size: 11px; }
 
 /* 旧面板空状态统一装饰 */
 .empty-state {
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius);
+  border: 1px dashed color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   background: var(--bg-primary);
 }
 .empty-state::before {
@@ -477,17 +477,11 @@ body {
 }
 
 /* ========== 夜读主题细节兜底 ========== */
-[data-theme='night'] .cloud {
-  background: rgba(232, 213, 163, 0.12);
-}
-[data-theme='night'] .cloud::after {
-  background: rgba(232, 213, 163, 0.08);
-}
 [data-theme='night'] .plant-modal-bg {
   background: var(--overlay);
 }
 [data-theme='night'] .save-dialog {
-  background: linear-gradient(180deg, var(--bg-card), var(--bg-paper));
+  background: var(--bg-panel);
 }
 [data-theme='night'] .btn-tool {
   background: var(--blue-light);

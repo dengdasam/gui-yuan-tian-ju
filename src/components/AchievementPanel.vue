@@ -299,33 +299,32 @@ function getRarityClass(rarity: AchievementRarity): string {
   align-items: center;
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 2px solid var(--text-muted);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
 .panel-header h2 {
   margin: 0;
-  color: var(--text-secondary);
+  font-family: var(--font-game);
+  font-size: 12px;
+  color: var(--gold);
+  font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
 }
 
 .completion-info {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--text-muted);
   font-weight: bold;
+  font-family: var(--font-game);
 }
 
 /* 通知区 */
 .notification-area {
   background: var(--bg-elevated);
-  border: 2px solid #ffd700;
-  border-radius: 8px;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
   padding: 12px;
   margin-bottom: 12px;
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 5px rgba(255, 215, 0, 0.5); }
-  50% { box-shadow: 0 0 15px rgba(255, 215, 0, 0.8); }
 }
 
 .notification-header {
@@ -334,18 +333,22 @@ function getRarityClass(rarity: AchievementRarity): string {
   align-items: center;
   margin-bottom: 8px;
   font-weight: bold;
-  color: var(--text-muted);
+  color: var(--gold);
+  font-family: var(--font-game);
+  font-size: 12px;
 }
 
 .btn-clear {
   background: var(--text-muted);
-  color: white;
+  color: var(--text-inverse);
   border: none;
   padding: 4px 12px;
-  border-radius: 4px;
+  border-radius: 2px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 11px;
+  font-family: var(--font-game);
 }
+.btn-clear:hover { background: var(--gold); color: #1a1917; }
 
 .notification-item {
   display: flex;
@@ -353,32 +356,29 @@ function getRarityClass(rarity: AchievementRarity): string {
   gap: 8px;
   padding: 8px;
   margin-bottom: 4px;
-  border-radius: 6px;
+  border-radius: 2px;
   cursor: pointer;
-  transition: all 0.2s;
-}
-
-.notification-item:hover {
-  transform: translateX(4px);
 }
 
 .notif-icon {
-  font-size: 24px;
+  font-size: 18px;
 }
 
 .notif-title {
   flex: 1;
   font-weight: bold;
+  font-family: var(--font-game);
+  font-size: 12px;
 }
 
 .notif-rarity {
-  font-size: 12px;
+  font-size: 10px;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
 .notif-close {
-  color: #999;
+  color: var(--text-muted);
   cursor: pointer;
   padding: 4px;
 }
@@ -392,24 +392,26 @@ function getRarityClass(rarity: AchievementRarity): string {
 
 .tab-btn {
   flex: 1;
-  padding: 8px 16px;
-  border: 2px solid var(--text-muted);
+  padding: 6px 16px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
   background: var(--bg-paper);
-  color: var(--text-secondary);
-  border-radius: 6px;
+  color: var(--text-muted);
+  border-radius: 2px;
   cursor: pointer;
-  font-size: 14px;
-  transition: all 0.2s;
+  font-size: 12px;
+  font-family: var(--font-game);
+  transition: none;
 }
 
 .tab-btn.active {
-  background: var(--text-muted);
-  color: white;
+  background: var(--gold);
+  color: #1a1917;
+  border-color: var(--gold);
 }
 
 .tab-btn:hover {
-  background: var(--border-color);
-  color: white;
+  border-color: var(--gold);
+  color: var(--gold);
 }
 
 /* 筛选栏 */
@@ -427,24 +429,28 @@ function getRarityClass(rarity: AchievementRarity): string {
 }
 
 .filter-group label {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--text-secondary);
   font-weight: bold;
+  font-family: var(--font-game);
 }
 
 .filter-select {
   padding: 4px 8px;
-  border: 1px solid var(--text-muted);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   background: var(--bg-paper);
   color: var(--text-secondary);
+  font-family: var(--font-game);
+  font-size: 12px;
 }
 
 .current-title {
   margin-left: auto;
-  font-size: 14px;
+  font-size: 12px;
   color: var(--text-muted);
   font-weight: bold;
+  font-family: var(--font-game);
 }
 
 /* 成就网格 */
@@ -460,25 +466,25 @@ function getRarityClass(rarity: AchievementRarity): string {
   gap: 12px;
   padding: 12px;
   background: var(--bg-paper);
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: none;
 }
 
 .achievement-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: var(--bg-elevated);
 }
 
 .achievement-card.unlocked {
-  border-color: #ffd700;
-  background: var(--bg-paper);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: var(--bg-elevated);
 }
 
 .achievement-icon {
-  font-size: 32px;
-  min-width: 40px;
+  font-size: 22px;
+  min-width: 32px;
   text-align: center;
 }
 
@@ -490,10 +496,12 @@ function getRarityClass(rarity: AchievementRarity): string {
   font-weight: bold;
   color: var(--text-secondary);
   margin-bottom: 4px;
+  font-family: var(--font-game);
+  font-size: 12px;
 }
 
 .achievement-card.unlocked .achievement-title {
-  color: var(--text-muted);
+  color: var(--ink);
 }
 
 .achievement-desc {
@@ -516,10 +524,11 @@ function getRarityClass(rarity: AchievementRarity): string {
 .rarity-legendary { color: #ff8000; }
 
 .rarity-badge {
-  font-size: 11px;
+  font-size: 10px;
   padding: 2px 8px;
-  border-radius: 4px;
+  border-radius: 2px;
   font-weight: bold;
+  font-family: var(--font-game);
 }
 
 .rarity-badge.rarity-common { background: #9d9d9d; color: white; }
@@ -529,21 +538,23 @@ function getRarityClass(rarity: AchievementRarity): string {
 .rarity-badge.rarity-legendary { background: #ff8000; color: white; }
 
 .unlocked-badge {
-  font-size: 11px;
-  color: #4caf50;
+  font-size: 10px;
+  color: var(--green);
   font-weight: bold;
+  font-family: var(--font-game);
 }
 
 .locked-badge {
-  font-size: 11px;
-  color: #999;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-game);
 }
 
 /* 详情面板 */
 .detail-panel {
   background: var(--bg-paper);
-  border: 2px solid var(--text-muted);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   padding: 16px;
   margin-top: 12px;
 }
@@ -556,7 +567,7 @@ function getRarityClass(rarity: AchievementRarity): string {
 }
 
 .detail-icon {
-  font-size: 48px;
+  font-size: 28px;
 }
 
 .detail-title-area {
@@ -565,7 +576,8 @@ function getRarityClass(rarity: AchievementRarity): string {
 
 .detail-title-area h3 {
   margin: 0 0 4px 0;
-  font-size: 18px;
+  font-size: 13px;
+  font-family: var(--font-game);
 }
 
 .detail-flavor {
@@ -574,8 +586,8 @@ function getRarityClass(rarity: AchievementRarity): string {
   margin-bottom: 8px;
   padding: 8px;
   background: var(--bg-primary);
-  border-radius: 4px;
-  border-left: 3px solid var(--text-muted);
+  border-radius: 2px;
+  border-left: 2px solid color-mix(in srgb, var(--gold) 40%, transparent);
 }
 
 .detail-description {
@@ -584,25 +596,28 @@ function getRarityClass(rarity: AchievementRarity): string {
 }
 
 .detail-condition {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 8px;
   padding: 8px;
   background: var(--bg-primary);
-  border-radius: 4px;
+  border-radius: 2px;
+  font-family: var(--font-game);
 }
 
 .detail-reward {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--text-secondary);
   margin-bottom: 8px;
   font-weight: bold;
+  font-family: var(--font-game);
 }
 
 .detail-title-reward {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-top: 8px;
+  font-family: var(--font-game);
 }
 
 .title-link {
@@ -628,30 +643,30 @@ function getRarityClass(rarity: AchievementRarity): string {
   gap: 12px;
   padding: 12px;
   background: var(--bg-paper);
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: none;
 }
 
 .title-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: var(--bg-elevated);
 }
 
 .title-card.unlocked {
-  border-color: #ffd700;
-  background: var(--bg-paper);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: var(--bg-elevated);
 }
 
 .title-card.equipped {
-  border-color: #a335ee;
-  background: var(--bg-paper);
+  border-color: var(--rarity-epic);
+  background: var(--bg-elevated);
 }
 
 .title-icon {
-  font-size: 32px;
-  min-width: 40px;
+  font-size: 22px;
+  min-width: 32px;
   text-align: center;
 }
 
@@ -663,6 +678,8 @@ function getRarityClass(rarity: AchievementRarity): string {
   font-weight: bold;
   color: var(--text-secondary);
   margin-bottom: 4px;
+  font-family: var(--font-game);
+  font-size: 12px;
 }
 
 .title-card.unlocked .title-name {
@@ -670,7 +687,7 @@ function getRarityClass(rarity: AchievementRarity): string {
 }
 
 .title-desc {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
   margin-bottom: 6px;
 }
@@ -683,20 +700,22 @@ function getRarityClass(rarity: AchievementRarity): string {
 }
 
 .equipped-badge {
-  font-size: 11px;
-  color: #a335ee;
+  font-size: 10px;
+  color: var(--rarity-epic);
   font-weight: bold;
+  font-family: var(--font-game);
 }
 
 .detail-effect {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--text-secondary);
   margin-bottom: 8px;
   padding: 8px;
   background: var(--bg-paper);
-  border-radius: 4px;
-  border-left: 3px solid #a335ee;
+  border-radius: 2px;
+  border-left: 2px solid var(--rarity-epic);
   font-weight: bold;
+  font-family: var(--font-game);
 }
 
 .detail-actions {
@@ -706,35 +725,41 @@ function getRarityClass(rarity: AchievementRarity): string {
 }
 
 .btn-equip {
-  background: #4caf50;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
+  background: var(--green);
+  color: var(--text-inverse);
+  border: 1px solid var(--green);
+  padding: 6px 16px;
+  border-radius: 2px;
   cursor: pointer;
   font-weight: bold;
+  font-family: var(--font-game);
+  font-size: 12px;
 }
 
 .btn-equip:hover {
-  background: #45a049;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1a1917;
 }
 
 .btn-unequip {
-  background: #f44336;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
+  background: var(--red);
+  color: var(--text-inverse);
+  border: 1px solid var(--red);
+  padding: 6px 16px;
+  border-radius: 2px;
   cursor: pointer;
   font-weight: bold;
+  font-family: var(--font-game);
+  font-size: 12px;
 }
 
 .btn-unequip:hover {
-  background: #da190b;
+  background: #8f2f28;
 }
 
 .unlock-hint {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
   font-style: italic;
 }
@@ -754,13 +779,13 @@ function getRarityClass(rarity: AchievementRarity): string {
 
 .notification-list .notification-item {
   background: var(--bg-paper);
-  border: 2px solid var(--border-color);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
   margin-bottom: 8px;
 }
 
 .notification-list .notification-item.read {
   opacity: 0.6;
-  border-color: #e0e0e0;
+  border-color: var(--border-light);
 }
 
 .notif-content {
@@ -774,11 +799,13 @@ function getRarityClass(rarity: AchievementRarity): string {
 
 .btn-mark-read {
   background: var(--text-muted);
-  color: white;
+  color: var(--text-inverse);
   border: none;
   padding: 4px 12px;
-  border-radius: 4px;
+  border-radius: 2px;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 11px;
+  font-family: var(--font-game);
 }
+.btn-mark-read:hover { background: var(--gold); color: #1a1917; }
 </style>

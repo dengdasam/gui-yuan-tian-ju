@@ -59,15 +59,16 @@ const currentLabel = computed(() =>
 <style scoped>
 .map-modal { max-width: 420px; }
 .map-area {
-  border: 1px dashed var(--border-color);
-  border-radius: var(--radius);
+  border: 1px dashed color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   padding: 10px 12px;
   background: var(--bg-primary);
 }
 .map-area-title {
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink-light);
+  color: var(--gold);
+  font-family: var(--font-game);
   letter-spacing: 2px;
   text-align: center;
   margin-bottom: 8px;
@@ -86,25 +87,26 @@ const currentLabel = computed(() =>
   gap: 2px;
   min-width: 62px;
   padding: 7px 10px;
-  font-family: var(--font-body);
+  font-family: var(--font-game);
   font-size: 12px;
   color: var(--text-primary);
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: none;
 }
 .map-loc:hover {
   border-color: var(--gold);
-  color: var(--ink);
+  color: var(--gold);
+  background: var(--bg-elevated);
 }
 .map-loc.active {
-  background: var(--ink);
-  color: var(--text-inverse);
-  border-color: var(--ink);
+  background: var(--gold);
+  color: #1a1917;
+  border-color: var(--gold);
 }
-.map-loc-icon { font-size: 18px; }
+.map-loc-icon { font-size: 16px; }
 .map-badge {
   position: absolute;
   top: -5px;
@@ -112,12 +114,13 @@ const currentLabel = computed(() =>
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--red);
-  color: #fff;
+  color: var(--text-inverse);
   font-size: 10px;
   line-height: 16px;
   text-align: center;
+  font-family: var(--font-game);
 }
 .map-area-desc {
   margin-top: 7px;
@@ -135,7 +138,7 @@ const currentLabel = computed(() =>
 .map-foot {
   margin-top: 12px;
   text-align: center;
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 </style>

@@ -147,10 +147,9 @@ refreshSaves()
   width: 480px;
   max-width: 90vw;
   max-height: 80vh;
-  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-paper), var(--bg-primary));
-  border: 2px solid var(--gold-light);
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  background: var(--bg-panel);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -160,30 +159,34 @@ refreshSaves()
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
-  background: linear-gradient(135deg, #5a9e6f, #4a8e5f);
-  color: white;
+  padding: 12px 16px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  color: var(--gold);
 }
 
 .save-header h2 {
   margin: 0;
-  font-size: 18px;
-  font-family: var(--font-heading);
+  font-size: 12px;
+  font-family: var(--font-game);
+  color: var(--gold);
+  display: flex; align-items: center; gap: 6px;
 }
 
 .save-close {
-  background: rgba(255,255,255,0.2);
-  border: none;
-  color: white;
-  width: 28px; height: 28px;
-  border-radius: 50%;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  color: var(--text-muted);
+  width: 24px; height: 24px;
+  border-radius: 2px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
+  font-family: var(--font-game);
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.save-close:hover { background: rgba(255,255,255,0.4); }
+.save-close:hover { background: var(--gold); color: #1a1917; border-color: var(--gold); }
 
 .save-body {
   flex: 1;
@@ -192,25 +195,26 @@ refreshSaves()
 }
 
 .save-hint {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 16px;
   padding: 8px 12px;
   background: var(--bg-paper);
-  border-radius: 6px;
-  border-left: 3px solid var(--gold-light);
+  border-radius: 2px;
+  border-left: 2px solid color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
 .save-slot {
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   padding: 12px;
   margin-bottom: 10px;
   background: var(--bg-paper);
-  transition: all 0.2s;
+  transition: none;
 }
-.save-slot.filled { border-color: var(--gold-light); }
-.save-slot.saving { border-color: var(--green); background: linear-gradient(135deg, #e8f5e9, #f1f8e9); }
+.save-slot:hover { border-color: color-mix(in srgb, var(--gold) 60%, transparent); background: var(--bg-elevated); }
+.save-slot.filled { border-color: color-mix(in srgb, var(--gold) 40%, transparent); }
+.save-slot.saving { border-color: var(--green); background: var(--bg-elevated); }
 
 .slot-header {
   display: flex;
@@ -221,14 +225,15 @@ refreshSaves()
 
 .slot-number {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 12px;
+  font-family: var(--font-game);
   color: var(--ink);
 }
 
 .slot-saving {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--green);
-  animation: pulse 1s infinite;
+  font-family: var(--font-game);
 }
 
 .slot-info {
@@ -236,21 +241,22 @@ refreshSaves()
 }
 
 .slot-name {
-  font-size: 14px;
+  font-size: 12px;
   color: var(--text-primary);
   font-weight: 500;
+  font-family: var(--font-game);
 }
 
 .slot-meta {
   font-size: 11px;
   color: var(--text-muted);
   margin-top: 2px;
+  font-family: var(--font-game);
 }
 
 .slot-empty {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
-  font-style: italic;
   margin-bottom: 8px;
 }
 
@@ -259,27 +265,19 @@ refreshSaves()
   gap: 6px;
 }
 
-.btn-save { background: var(--green); color: white; border-color: var(--green); }
-.btn-save:hover { background: #4a8e5f; }
-.btn-load { background: var(--gold); color: white; border-color: var(--gold); }
-.btn-load:hover { background: #b8934a; }
+.btn-save { background: var(--green); color: var(--text-inverse); border-color: var(--green); }
+.btn-save:hover { background: #3d6649; }
+.btn-load { background: var(--gold); color: #1a1917; border-color: var(--gold); }
+.btn-load:hover { background: var(--gold-dark); }
 .btn-delete { background: transparent; color: var(--red); border-color: var(--red); }
-.btn-delete:hover { background: var(--red); color: white; }
+.btn-delete:hover { background: var(--red); color: var(--text-inverse); }
 
 .save-footer {
-  padding: 12px 20px;
-  border-top: 1px solid var(--border-light);
+  padding: 10px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
   display: flex;
   justify-content: flex-end;
 }
 
-.btn-primary {
-  padding: 8px 24px;
-  font-size: 14px;
-}
 
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
 </style>

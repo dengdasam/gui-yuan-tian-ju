@@ -84,9 +84,10 @@ function pickTheme(key: (typeof THEMES)[number]['key']) {
 .settings-modal { max-width: 460px; }
 .setting-block { margin-bottom: 16px; }
 .setting-label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--gold);
+  font-family: var(--font-game);
   margin-bottom: 8px;
 }
 .setting-hint {
@@ -105,16 +106,16 @@ function pickTheme(key: (typeof THEMES)[number]['key']) {
   align-items: center;
   gap: 3px;
   padding: 10px 4px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  border-radius: 2px;
   cursor: pointer;
-  font-family: var(--font-body);
-  transition: all 0.15s;
+  font-family: var(--font-game);
+  transition: none;
 }
-.theme-card:hover { border-color: var(--gold); }
+.theme-card:hover { border-color: var(--gold); background: var(--bg-elevated); }
 .theme-card.active {
-  border: 2px solid var(--gold);
-  box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.18);
+  border: 1px solid var(--gold);
+  background: var(--bg-elevated);
 }
 .theme-swatch {
   width: 20px;
@@ -122,7 +123,7 @@ function pickTheme(key: (typeof THEMES)[number]['key']) {
   border-radius: 2px;
   margin-bottom: 3px;
 }
-.theme-name { font-size: 13px; font-weight: 600; }
+.theme-name { font-size: 12px; font-weight: 600; }
 .theme-desc { font-size: 10px; opacity: 0.72; }
 
 .option-row { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -130,19 +131,19 @@ function pickTheme(key: (typeof THEMES)[number]['key']) {
   flex: 1;
   min-width: 56px;
   padding: 6px 8px;
-  font-family: var(--font-body);
+  font-family: var(--font-game);
   font-size: 12px;
   color: var(--text-secondary);
   background: var(--bg-primary);
-  border: 1px solid var(--border-light);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  border-radius: 2px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: none;
 }
-.option-btn:hover { border-color: var(--gold); }
+.option-btn:hover { border-color: var(--gold); background: var(--bg-elevated); }
 .option-btn.active {
-  background: var(--ink);
-  color: var(--text-inverse);
-  border-color: var(--ink);
+  background: var(--gold);
+  color: #1a1917;
+  border-color: var(--gold);
 }
 </style>

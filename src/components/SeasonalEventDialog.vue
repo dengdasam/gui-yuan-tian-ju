@@ -137,10 +137,9 @@ function close() {
   width: 560px;
   max-width: 90vw;
   max-height: 80vh;
-  background: linear-gradient(180deg, var(--bg-elevated), var(--bg-paper), var(--bg-primary));
-  border: 2px solid var(--gold-light);
-  border-radius: 12px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.05);
+  background: var(--bg-panel);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -150,28 +149,30 @@ function close() {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 16px 20px;
-  background: linear-gradient(135deg, #d4a84b, #c49a3c);
-  color: white;
+  padding: 12px 16px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  color: var(--gold);
 }
 
-.event-season { font-size: 24px; }
-.event-title { font-size: 18px; font-weight: 700; flex: 1; }
+.event-season { font-size: 20px; }
+.event-title { font-size: 12px; font-weight: 700; flex: 1; font-family: var(--font-game); color: var(--gold); }
 
 .event-close {
-  background: rgba(255,255,255,0.2);
-  border: none;
-  color: white;
-  width: 28px; height: 28px;
-  border-radius: 50%;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  color: var(--text-muted);
+  width: 24px; height: 24px;
+  border-radius: 2px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
+  font-family: var(--font-game);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: none;
 }
-.event-close:hover { background: rgba(255,255,255,0.4); }
+.event-close:hover { background: var(--gold); color: #1a1917; border-color: var(--gold); }
 
 .event-body {
   flex: 1;
@@ -182,14 +183,13 @@ function close() {
 .event-content { }
 
 .event-scene {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-bottom: 16px;
   padding: 8px 12px;
   background: var(--bg-paper);
-  border-radius: var(--radius);
-  border-left: 3px solid var(--gold-light);
-  font-style: italic;
+  border-radius: 2px;
+  border-left: 2px solid color-mix(in srgb, var(--gold) 40%, transparent);
 }
 
 .event-dialogues {
@@ -199,15 +199,17 @@ function close() {
 }
 
 .dialogue-line {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.8;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 2px;
   background: var(--bg-paper);
+  border: 1px solid color-mix(in srgb, var(--gold) 15%, transparent);
 }
 
 .dialogue-line.narration {
   background: transparent;
+  border: none;
   color: var(--text-muted);
   font-style: italic;
   text-align: center;
@@ -215,8 +217,8 @@ function close() {
 }
 
 .dialogue-line.player {
-  background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
-  border-left: 3px solid var(--green);
+  background: var(--bg-elevated);
+  border-left: 2px solid var(--green);
 }
 
 .speaker-name {
@@ -224,7 +226,8 @@ function close() {
   color: var(--gold);
   display: block;
   margin-bottom: 4px;
-  font-size: 13px;
+  font-size: 12px;
+  font-family: var(--font-game);
 }
 
 .line-content {
@@ -239,32 +242,27 @@ function close() {
 }
 
 .choice-btn {
-  font-family: var(--font-body);
-  font-size: 14px;
+  font-family: var(--font-game);
+  font-size: 12px;
   padding: 10px 16px;
-  border: 2px solid var(--gold-light);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
   background: var(--bg-paper);
   color: var(--ink);
-  border-radius: 8px;
+  border-radius: 2px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: none;
   text-align: left;
 }
 .choice-btn:hover {
-  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-paper));
+  background: var(--bg-elevated);
   border-color: var(--gold);
-  transform: translateX(4px);
+  color: var(--gold);
 }
 
 .event-footer {
-  padding: 12px 20px;
-  border-top: 1px solid var(--border-light);
+  padding: 10px 16px;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
   display: flex;
   justify-content: flex-end;
-}
-
-.event-footer .btn {
-  padding: 8px 24px;
-  font-size: 14px;
 }
 </style>

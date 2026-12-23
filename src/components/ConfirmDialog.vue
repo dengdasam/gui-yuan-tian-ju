@@ -39,24 +39,25 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>()
 <style scoped>
 .confirm-modal { max-width: 400px; }
 .confirm-message {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.8;
   color: var(--text-primary);
 }
 .confirm-consequences {
   margin: 12px 0 0;
   padding: 10px 12px 10px 28px;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1.9;
   color: var(--text-secondary);
   background: var(--bg-primary);
-  border-left: 3px solid var(--gold);
-  border-radius: 4px;
+  border-left: 2px solid var(--gold);
+  border-radius: 2px;
+  font-family: var(--font-game);
 }
 .btn-danger {
   background: var(--red);
-  color: #fff;
+  color: var(--text-inverse);
   border-color: var(--red);
 }
-.btn-danger:hover { opacity: 0.88; }
+.btn-danger:hover { background: #8f2f28; color: var(--text-inverse); }
 </style>

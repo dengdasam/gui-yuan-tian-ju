@@ -198,18 +198,18 @@ function isPreferred(itemId: string, npcId: string): boolean {
 <style scoped>
 .npc-panel { display: flex; flex-direction: column; }
 
-.panel-title { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+.panel-title { font-family: var(--font-game); font-size: 12px; font-weight: 600; color: var(--gold); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
 
 .npc-list { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
 
 .npc-item {
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  transition: all 0.2s ease;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
+  transition: none;
   background: var(--bg-paper);
   overflow: hidden;
 }
-.npc-item:hover, .npc-item.selected { border-color: var(--gold-light); background: linear-gradient(135deg, var(--bg-elevated), var(--bg-paper)); }
+.npc-item:hover, .npc-item.selected { border-color: color-mix(in srgb, var(--gold) 60%, transparent); background: var(--bg-elevated); }
 .npc-item.expanded { padding-bottom: 8px; }
 
 .npc-main {
@@ -221,8 +221,8 @@ function isPreferred(itemId: string, npcId: string): boolean {
 .npc-info { flex: 1; min-width: 0; }
 
 .npc-name-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-.npc-name { font-weight: 600; font-size: 14px; color: var(--ink); }
-.npc-title { font-size: 11px; color: var(--text-muted); background: var(--border-light); padding: 1px 6px; border-radius: 3px; }
+.npc-name { font-weight: 600; font-size: 12px; color: var(--ink); font-family: var(--font-game); }
+.npc-title { font-size: 10px; color: var(--text-muted); background: var(--border-light); padding: 1px 6px; border-radius: 2px; }
 
 .npc-relation-row { height: 4px; background: var(--border-light); border-radius: 2px; overflow: hidden; margin-bottom: 2px; }
 .relation-bar { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
@@ -234,25 +234,25 @@ function isPreferred(itemId: string, npcId: string): boolean {
 
 .quest-indicator {
   background: none; border: none; cursor: pointer; font-size: 14px; padding: 2px 4px;
-  border-radius: 4px; transition: background 0.2s;
+  border-radius: 2px; transition: none;
 }
 .quest-indicator:hover { background: var(--border-light); }
 
 .challenge-inline-btn {
-  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-elevated));
-  border: 1px solid var(--gold-light);
-  border-radius: 4px;
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   cursor: pointer;
-  font-size: 16px;
+  font-size: 14px;
   padding: 2px 6px;
-  transition: all 0.2s;
+  transition: none;
   line-height: 1;
+  font-family: var(--font-game);
 }
 .challenge-inline-btn:hover {
-  background: linear-gradient(135deg, #fff, var(--bg-elevated));
+  background: var(--gold);
   border-color: var(--gold);
-  box-shadow: 0 2px 4px rgba(200, 164, 92, 0.2);
-  transform: scale(1.1);
+  color: #1a1917;
 }
 
 /* 支线详情 */
@@ -268,14 +268,14 @@ function isPreferred(itemId: string, npcId: string): boolean {
 .quest-card + .quest-card { border-top: 1px dashed var(--border-light); margin-top: 6px; padding-top: 6px; }
 
 .quest-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-.quest-title { font-weight: 600; font-size: 13px; color: var(--ink); }
-.quest-stage { font-size: 11px; color: var(--text-muted); }
+.quest-title { font-weight: 600; font-size: 12px; color: var(--ink); font-family: var(--font-game); }
+.quest-stage { font-size: 10px; color: var(--text-muted); font-family: var(--font-game); }
 
 .quest-desc { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; }
 
 .quest-progress { margin-top: 4px; }
 .quest-stage-bar { height: 4px; background: var(--border-light); border-radius: 2px; overflow: hidden; }
-.quest-stage-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: width 0.5s; }
+.quest-stage-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: none; }
 .quest-stage-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
 .quest-threshold { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
@@ -287,14 +287,13 @@ function isPreferred(itemId: string, npcId: string): boolean {
 /* NPC 对话气泡 */
 .npc-dialogue {
   margin-top: 10px; padding: 10px;
-  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-paper));
-  border: 1px solid var(--gold-light);
-  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   display: flex; flex-direction: column;
-  animation: fadeIn 0.3s ease;
 }
 .dialogue-avatar { font-size: 20px; margin-bottom: 4px; }
-.dialogue-text { font-size: 13px; color: var(--text-primary); line-height: 1.6; }
+.dialogue-text { font-size: 12px; color: var(--text-primary); line-height: 1.6; }
 
 /* 礼物系统 */
 .gift-area {
@@ -312,15 +311,11 @@ function isPreferred(itemId: string, npcId: string): boolean {
 
 .challenge-btn {
   flex: 1;
-  background: linear-gradient(to bottom, var(--bg-elevated), var(--bg-elevated));
-  border-color: var(--gold-light);
+  background: var(--bg-elevated);
+  border-color: color-mix(in srgb, var(--gold) 30%, transparent);
   color: var(--ink);
 }
-.challenge-btn:hover {
-  background: linear-gradient(to bottom, #fff, var(--bg-elevated));
-  border-color: var(--gold);
-  box-shadow: 0 2px 6px rgba(200, 164, 92, 0.2);
-}
+.challenge-btn:hover { border-color: var(--gold); background: var(--bg-elevated); }
 
 .gift-picker {
   margin-top: 6px;
@@ -334,7 +329,6 @@ function isPreferred(itemId: string, npcId: string): boolean {
 .gift-empty {
   font-size: 12px;
   color: var(--text-muted);
-  font-style: italic;
   padding: 4px 0;
 }
 
@@ -343,23 +337,22 @@ function isPreferred(itemId: string, npcId: string): boolean {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  border-radius: 2px;
   background: var(--bg-paper);
   cursor: pointer;
-  transition: all 0.2s;
-  font-family: var(--font-body);
-  font-size: 13px;
+  transition: none;
+  font-family: var(--font-game);
+  font-size: 12px;
   text-align: left;
 }
 .gift-item-btn:hover {
-  background: var(--bg-paper);
-  border-color: var(--gold-light);
-  transform: translateX(2px);
+  background: var(--bg-elevated);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
 }
 .gift-item-btn.preferred {
   border-color: var(--red);
-  background: linear-gradient(135deg, var(--bg-paper), var(--bg-paper));
+  background: var(--bg-elevated);
 }
 
 .gift-icon { font-size: 14px; }

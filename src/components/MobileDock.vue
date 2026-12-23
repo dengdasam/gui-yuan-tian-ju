@@ -32,27 +32,25 @@ const emit = defineEmits<{ map: []; settings: []; save: []; rest: [] }>()
   .dock-btn {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
-    font-size: 17px;
-    font-family: var(--font-body);
+    border-radius: 2px;
+    font-size: 15px;
+    font-family: var(--font-game);
     color: var(--ink);
     background: var(--bg-panel);
-    border: 1px solid var(--border-color);
-    box-shadow: var(--shadow);
+    border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: none;
   }
   .dock-btn:hover, .dock-btn:active {
-    background: var(--ink);
-    color: var(--text-inverse);
+    background: var(--gold);
+    color: #1a1917;
   }
   .dock-rest {
-    background: var(--ink);
-    color: var(--text-inverse);
+    background: var(--gold);
+    color: #1a1917;
   }
   .dock-rest.warn {
     border-color: var(--red);
-    box-shadow: 0 0 0 3px rgba(168, 58, 50, 0.18);
   }
 }
 </style>

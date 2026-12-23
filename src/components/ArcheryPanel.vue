@@ -104,8 +104,8 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
 
 <style scoped>
 .archery-panel { padding: 6px 4px; }
-.archery-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
-.archery-total b { color: var(--ink); font-size: 15px; }
+.archery-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; font-family: var(--font-game); }
+.archery-total b { color: var(--gold); font-size: 13px; font-family: var(--font-game); }
 .target-wrap {
   position: relative;
   width: 180px; height: 180px;
@@ -136,24 +136,24 @@ onUnmounted(() => { if (timer) clearInterval(timer) })
   position: absolute;
   top: 50%;
   transform: translate(-50%, -50%);
-  font-size: 22px;
+  font-size: 18px;
   color: var(--ink);
-  text-shadow: 0 0 3px #fff;
   pointer-events: none;
 }
 .archery-scores { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
 .arrow-chip {
   font-size: 10px; padding: 3px 7px;
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  border-radius: 2px;
   color: var(--text-primary);
+  font-family: var(--font-game);
 }
 .arrow-chip.empty { color: var(--text-light); }
 .archery-controls { text-align: center; }
-.shoot-btn { width: 120px; font-size: 13px; padding: 7px; }
+.shoot-btn { width: 120px; }
 .archery-tip { font-size: 10px; color: var(--text-muted); margin-top: 8px; }
-.mini-result { text-align: center; padding: 10px; background: var(--bg-paper); border: 1px solid var(--border-light); border-radius: var(--radius); }
-.mini-result-text { font-size: 12px; color: var(--ink); margin-bottom: 8px; }
+.mini-result { text-align: center; padding: 10px; background: var(--bg-paper); border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); border-radius: 2px; }
+.mini-result-text { font-size: 12px; color: var(--ink); margin-bottom: 8px; font-family: var(--font-game); }
 .score-compare { font-size: 11px; color: var(--text-secondary); margin-top: 5px; }
 </style>

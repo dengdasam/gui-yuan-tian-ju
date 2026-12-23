@@ -96,52 +96,52 @@ function choose(type: Exclude<MiniGameType, null>) {
   width: 420px; max-width: 100%;
   max-height: 92vh;
   overflow-y: auto;
-  background: var(--bg-paper);
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  background: var(--bg-panel);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
 }
 .hub-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 14px;
-  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
 }
 .hub-opponent { display: flex; align-items: center; gap: 10px; }
-.hub-avatar { font-size: 28px; }
-.hub-title { font-size: 15px; font-weight: 600; color: var(--ink); }
-.hub-sub { font-size: 11px; color: var(--text-muted); }
+.hub-avatar { font-size: 22px; }
+.hub-title { font-size: 12px; font-weight: 600; color: var(--gold); font-family: var(--font-game); }
+.hub-sub { font-size: 11px; color: var(--text-muted); font-family: var(--font-game); }
 .hub-header-actions { display: flex; gap: 6px; align-items: center; }
 .hub-back, .hub-close {
-  font-family: var(--font-body);
+  font-family: var(--font-game);
   font-size: 11px;
   padding: 4px 8px;
   background: transparent;
-  border: 1px solid var(--border-light);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   color: var(--text-secondary);
   cursor: pointer;
 }
-.hub-back:hover, .hub-close:hover { border-color: var(--ink); color: var(--ink); }
+.hub-back:hover, .hub-close:hover { border-color: var(--gold); color: var(--gold); background: var(--bg-elevated); }
 
 .hub-menu { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .game-option {
   display: flex; align-items: center; gap: 12px;
   width: 100%; text-align: left;
   padding: 11px 12px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  background: var(--bg-paper);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   cursor: pointer;
-  font-family: var(--font-body);
-  transition: all 0.15s;
+  font-family: var(--font-game);
+  transition: none;
 }
-.game-option:hover { border-color: var(--gold); background: var(--bg-primary); }
-.option-icon { font-size: 26px; width: 34px; text-align: center; }
+.game-option:hover { border-color: color-mix(in srgb, var(--gold) 60%, transparent); background: var(--bg-elevated); }
+.option-icon { font-size: 20px; width: 28px; text-align: center; }
 .option-body { flex: 1; }
-.option-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.option-name { font-size: 12px; font-weight: 600; color: var(--ink); font-family: var(--font-game); }
 .option-desc { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
-.option-reward { font-size: 10px; color: var(--green); margin-top: 3px; }
-.option-arrow { color: var(--text-muted); font-size: 14px; }
+.option-reward { font-size: 10px; color: var(--green); margin-top: 3px; font-family: var(--font-game); }
+.option-arrow { color: var(--text-muted); font-size: 12px; }
 .hub-note { font-size: 10px; color: var(--text-muted); text-align: center; padding: 4px 0; }
 
 .hub-content { padding: 14px; }

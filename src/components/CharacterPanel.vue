@@ -163,44 +163,46 @@ const expPercent = computed(() =>
 
 <style scoped>
 .character-panel { padding: 12px; }
-.panel-title { margin-bottom: 10px; }
+.panel-title { margin-bottom: 10px; font-family: var(--font-game); font-size: 12px; color: var(--gold); font-weight: 600; display: flex; align-items: center; gap: 6px; }
 
 .level-card {
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   padding: 10px;
   margin-bottom: 12px;
 }
 .level-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .level-badge {
-  background: var(--ink);
-  color: var(--text-inverse);
-  font-size: 13px;
+  background: var(--gold);
+  color: #1a1917;
+  font-size: 12px;
   font-weight: 600;
   padding: 4px 9px;
-  border-radius: 5px;
+  border-radius: 2px;
+  font-family: var(--font-game);
 }
 .level-meta { flex: 1; min-width: 110px; }
-.level-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-.exp-text { font-size: 11px; color: var(--text-muted); }
+.level-name { font-size: 12px; font-weight: 600; color: var(--text-primary); font-family: var(--font-game); }
+.exp-text { font-size: 11px; color: var(--text-muted); font-family: var(--font-game); }
 .point-pills { display: flex; flex-direction: column; gap: 3px; }
 .point-pill {
   font-size: 10px;
   padding: 2px 6px;
-  border-radius: 10px;
+  border-radius: 2px;
   white-space: nowrap;
+  font-family: var(--font-game);
 }
 .point-pill.skill { background: var(--gold-light); color: var(--ink); }
 .point-pill.attr { background: var(--green-light); color: var(--ink); }
 .exp-bar {
-  height: 6px;
+  height: 5px;
   background: var(--border-light);
-  border-radius: 3px;
+  border-radius: 2px;
   margin-top: 8px;
   overflow: hidden;
 }
-.exp-fill { height: 100%; background: var(--gold); transition: width 0.3s; }
+.exp-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: none; }
 .stamina-line { font-size: 11px; color: var(--text-secondary); margin-top: 6px; }
 .bonus-note { color: var(--green); }
 
@@ -208,8 +210,9 @@ const expPercent = computed(() =>
 .section-title {
   font-size: 12px;
   font-weight: 600;
-  color: var(--ink);
-  border-left: 3px solid var(--gold);
+  color: var(--gold);
+  font-family: var(--font-game);
+  border-left: 2px solid var(--gold);
   padding-left: 7px;
   margin-bottom: 8px;
   display: flex;
@@ -224,12 +227,12 @@ const expPercent = computed(() =>
   gap: 8px;
   padding: 8px 10px;
   background: var(--bg-paper);
-  border: 1px solid var(--gold-light);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
 }
-.title-banner.empty { font-size: 11px; color: var(--text-muted); border-color: var(--border-light); }
+.title-banner.empty { font-size: 11px; color: var(--text-muted); border-color: color-mix(in srgb, var(--gold) 20%, transparent); }
 .title-icon { font-size: 20px; }
-.title-name { font-size: 12px; font-weight: 600; color: var(--ink); }
+.title-name { font-size: 12px; font-weight: 600; color: var(--ink); font-family: var(--font-game); }
 .title-desc { font-size: 10px; color: var(--text-secondary); }
 .bonus-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 .bonus-chip {
@@ -237,54 +240,55 @@ const expPercent = computed(() =>
   padding: 2px 7px;
   background: var(--green-light);
   color: var(--ink);
-  border-radius: 10px;
+  border-radius: 2px;
+  font-family: var(--font-game);
 }
 
 .attr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .attr-card {
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   padding: 8px;
 }
 .attr-head { display: flex; align-items: center; gap: 5px; }
 .attr-icon { font-size: 14px; }
-.attr-name { font-size: 12px; font-weight: 600; color: var(--text-primary); flex: 1; }
-.attr-value { font-size: 13px; font-weight: 600; color: var(--gold); }
+.attr-name { font-size: 12px; font-weight: 600; color: var(--text-primary); flex: 1; font-family: var(--font-game); }
+.attr-value { font-size: 12px; font-weight: 600; color: var(--gold); font-family: var(--font-game); }
 .attr-desc { font-size: 10px; color: var(--text-muted); margin: 4px 0 6px; }
 .attr-up { width: 100%; }
 
 .category-tabs { display: flex; gap: 4px; margin-bottom: 5px; }
 .cat-tab {
   flex: 1;
-  font-family: var(--font-body);
+  font-family: var(--font-game);
   font-size: 11px;
   padding: 5px 4px;
-  border: 1px solid var(--border-light);
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   background: var(--bg-paper);
   color: var(--text-muted);
-  border-radius: 4px;
+  border-radius: 2px;
   cursor: pointer;
 }
-.cat-tab.active { background: var(--ink); color: var(--text-inverse); border-color: var(--ink); }
+.cat-tab.active { background: var(--gold); color: #1a1917; border-color: var(--gold); }
 .category-desc { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; }
 
 .skill-list { display: flex; flex-direction: column; gap: 7px; }
 .skill-card {
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   padding: 8px 9px;
 }
 .skill-card.maxed { border-color: var(--gold-light); }
 .skill-top { display: flex; align-items: center; gap: 7px; }
 .skill-icon { font-size: 17px; }
 .skill-head { flex: 1; display: flex; align-items: baseline; gap: 6px; }
-.skill-name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+.skill-name { font-size: 12px; font-weight: 600; color: var(--text-primary); font-family: var(--font-game); }
 .skill-level { font-size: 10px; color: var(--text-muted); }
 .skill-level-dots { display: flex; gap: 2px; }
 .skill-level-dots i {
-  width: 5px; height: 5px; border-radius: 50%;
+  width: 5px; height: 5px; border-radius: 2px;
   background: var(--border-light);
 }
 .skill-level-dots i.on { background: var(--gold); }

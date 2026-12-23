@@ -124,7 +124,7 @@ onMounted(() => {
 
 <style scoped>
 .go-panel { padding: 6px 4px; }
-.go-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+.go-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; font-family: var(--font-game); }
 .go-score { display: flex; gap: 6px; }
 .vs { color: var(--text-muted); }
 .go-turn { color: var(--red); }
@@ -133,8 +133,8 @@ onMounted(() => {
   position: relative;
   width: 300px; height: 300px;
   background: #dcb468;
-  border: 2px solid var(--text-muted);
-  border-radius: 3px;
+  border: 2px solid #8B6914;
+  border-radius: 2px;
   display: grid;
   grid-template-columns: repeat(9, 1fr);
   grid-template-rows: repeat(9, 1fr);
@@ -156,12 +156,11 @@ onMounted(() => {
   transition: transform 0.12s;
 }
 .go-point.go-black::after {
-  background: radial-gradient(circle at 35% 30%, #555, #111);
-  box-shadow: 1px 1px 3px rgba(0,0,0,0.4);
+  background: #171717;
 }
 .go-point.go-white::after {
-  background: radial-gradient(circle at 35% 30%, #fff, #d8d8d8);
-  box-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+  background: #f7f4ec;
+  border: 1px solid #c0b898;
 }
 .go-point.go-last::before {
   content: '';
@@ -175,6 +174,6 @@ onMounted(() => {
 }
 .go-rules { font-size: 10px; color: var(--text-muted); margin: 9px 0; line-height: 1.5; }
 .go-actions { display: flex; gap: 8px; justify-content: center; }
-.mini-result { margin-top: 10px; text-align: center; padding: 8px; background: var(--bg-paper); border: 1px solid var(--border-light); border-radius: var(--radius); }
-.mini-result-text { font-size: 12px; color: var(--ink); margin-bottom: 7px; }
+.mini-result { margin-top: 10px; text-align: center; padding: 8px; background: var(--bg-paper); border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); border-radius: 2px; }
+.mini-result-text { font-size: 12px; color: var(--ink); margin-bottom: 7px; font-family: var(--font-game); }
 </style>

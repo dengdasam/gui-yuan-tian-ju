@@ -378,7 +378,8 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 .market-panel { display: flex; flex-direction: column; }
 
 .panel-title {
-  font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 8px;
+  font-family: var(--font-game); font-size: 12px; font-weight: 600; color: var(--gold);
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
 }
 
 .tabs {
@@ -387,16 +388,15 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 }
 
 .tab-btn {
-  font-family: var(--font-body); font-size: 13px; padding: 4px 12px;
-  border: none; background: transparent; color: var(--text-muted);
-  cursor: pointer; border-radius: 4px; transition: all 0.2s; position: relative;
+  font-family: var(--font-game); font-size: 12px; padding: 5px 12px;
+  border: 1px solid transparent; background: transparent; color: var(--text-muted);
+  cursor: pointer; border-radius: 2px; transition: none; position: relative;
 }
-.tab-btn:hover { color: var(--ink); }
-.tab-btn.active { background: var(--ink); color: var(--text-inverse); }
+.tab-btn:hover { color: var(--gold); }
+.tab-btn.active { background: var(--gold); color: #1a1917; border-color: var(--gold); }
 
 .badge {
   color: var(--red); font-size: 8px; position: absolute; top: -2px; right: 4px;
-  animation: pulse 1.5s infinite;
 }
 
 .tab-content { max-height: 260px; overflow-y: auto; }
@@ -404,28 +404,30 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 .market-list { display: flex; flex-direction: column; gap: 4px; }
 .market-item {
   display: flex; align-items: center; gap: 8px;
-  padding: 6px 8px; border-radius: 4px; font-size: 13px;
+  padding: 6px 8px; border-radius: 2px; font-size: 12px;
+  border: 1px solid transparent;
 }
+.market-item:hover { border-color: color-mix(in srgb, var(--gold) 30%, transparent); }
 .market-icon { font-size: 16px; }
-.market-name { flex: 1; color: var(--text-primary); }
-.market-price { font-weight: 600; color: var(--gold); min-width: 48px; text-align: right; }
+.market-name { flex: 1; color: var(--text-primary); font-family: var(--font-game); }
+.market-price { font-weight: 600; color: var(--gold); min-width: 48px; text-align: right; font-family: var(--font-game); }
 .market-trend { font-size: 14px; }
 .market-trend.up { color: var(--red); }
 .market-trend.down { color: var(--green); }
 .market-trend.stable { color: var(--text-muted); }
 
 .price-war-alert {
-  margin-top: 8px; padding: 10px; background: linear-gradient(135deg, var(--bg-paper), var(--bg-paper));
-  border: 1px solid var(--red-light); border-radius: var(--radius); display: flex; gap: 8px;
+  margin-top: 8px; padding: 10px; background: var(--bg-paper);
+  border: 1px solid var(--red-light); border-radius: 2px; display: flex; gap: 8px;
 }
 .alert-icon { font-size: 20px; }
 .alert-content { flex: 1; }
-.alert-title { font-size: 13px; font-weight: 700; color: var(--red); }
-.alert-desc { font-size: 12px; color: var(--text-secondary); margin: 2px 0; }
+.alert-title { font-size: 12px; font-weight: 700; color: var(--red); font-family: var(--font-game); }
+.alert-desc { font-size: 11px; color: var(--text-secondary); margin: 2px 0; }
 .alert-progress { height: 4px; background: var(--border-light); border-radius: 2px; margin-top: 4px; }
-.alert-bar { height: 100%; background: var(--red); border-radius: 2px; transition: width 0.5s; }
+.alert-bar { height: 100%; background: var(--red); border-radius: 2px; transition: none; }
 
-.empty-state { padding: 20px; text-align: center; color: var(--text-muted); font-style: italic; font-size: 13px; }
+.empty-state { padding: 20px; text-align: center; color: var(--text-muted); font-size: 12px; }
 
 .inventory-list { display: flex; flex-direction: column; gap: 6px; }
 .processed-tag {
@@ -435,56 +437,61 @@ function getItemPrice(item: any): { original: number; current: number; discount:
   padding: 0 4px;
   margin-left: 4px;
   color: var(--gold-dark);
-  border: 1px solid var(--gold-light);
-  border-radius: 3px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   vertical-align: 1px;
 }
 
 .inv-item {
   display: flex; align-items: center; gap: 8px; padding: 8px;
-  border: 1px solid var(--border-light); border-radius: var(--radius); background: var(--bg-paper);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); border-radius: 2px;
+  background: var(--bg-paper);
 }
+.inv-item:hover { border-color: color-mix(in srgb, var(--gold) 60%, transparent); background: var(--bg-elevated); }
 .inv-icon { font-size: 20px; }
 .inv-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.inv-name { font-size: 14px; font-weight: 600; }
-.inv-price { font-size: 12px; color: var(--text-muted); }
+.inv-name { font-size: 12px; font-weight: 600; font-family: var(--font-game); }
+.inv-price { font-size: 11px; color: var(--text-muted); font-family: var(--font-game); }
 
 .comp-summary {
   display: flex; justify-content: space-between; padding: 8px;
-  background: var(--bg-primary); border-radius: var(--radius);
-  font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;
+  background: var(--bg-primary); border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  font-size: 11px; color: var(--text-secondary); margin-bottom: 8px;
+  font-family: var(--font-game);
 }
 
 .comp-item { padding: 8px 0; border-bottom: 1px solid var(--border-light); }
 .comp-item:last-child { border-bottom: none; }
 .comp-header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-.comp-name { font-weight: 600; font-size: 14px; }
-.comp-title-tag { font-size: 10px; color: var(--text-muted); background: var(--border-light); padding: 1px 6px; border-radius: 3px; }
-.comp-relation { font-size: 11px; padding: 1px 8px; border-radius: 4px; background: var(--border-light); }
+.comp-name { font-weight: 600; font-size: 12px; font-family: var(--font-game); }
+.comp-title-tag { font-size: 10px; color: var(--text-muted); background: var(--border-light); padding: 1px 6px; border-radius: 2px; }
+.comp-relation { font-size: 10px; padding: 1px 8px; border-radius: 2px; background: var(--border-light); }
 .comp-relation.friendly { background: var(--green-light); color: var(--green); }
 .comp-relation.hostile { background: var(--red-light); color: var(--red); }
-.comp-relation.allied { background: var(--blue-light, #e0f2fe); color: #2563eb; }
+.comp-relation.allied { background: var(--blue-light, #e0f2fe); color: var(--blue); }
 .comp-stats { display: flex; gap: 12px; font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
 .comp-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
-.comp-action { font-size: 11px; color: var(--text-secondary); font-style: italic; }
+.comp-action { font-size: 11px; color: var(--text-secondary); }
 
 /* 商会投票卡片 */
 .chamber-vote-card {
-  padding: 12px; background: linear-gradient(135deg, #f0f9ff, #faf5ff);
-  border: 1px solid var(--blue-light, #bae6fd); border-radius: var(--radius);
+  padding: 12px; background: var(--bg-paper);
+  border: 1px solid var(--blue-light, #bae6fd); border-radius: 2px;
 }
 .vote-header { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
 .vote-badge {
-  font-size: 11px; padding: 2px 8px; border-radius: 4px;
-  background: var(--blue-light, #dbeafe); color: #1d4ed8; font-weight: 600;
+  font-size: 10px; padding: 2px 8px; border-radius: 2px;
+  background: var(--blue-light, #dbeafe); color: var(--blue); font-weight: 600;
+  font-family: var(--font-game);
 }
 .vote-type { font-size: 12px; color: var(--text-muted); }
-.vote-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.vote-title { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 4px; font-family: var(--font-game); }
 .vote-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
 
 .vote-progress { margin-bottom: 10px; }
-.vote-bar-container { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
-.vote-bar.yes { height: 100%; background: var(--green); border-radius: 4px; transition: width 0.5s; }
+.vote-bar-container { height: 6px; background: var(--border-light); border-radius: 2px; overflow: hidden; }
+.vote-bar.yes { height: 100%; background: var(--green); border-radius: 2px; transition: none; }
 .vote-counts { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; }
 .vote-yes { color: var(--green); }
 .vote-no { color: var(--red); }
@@ -492,7 +499,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 
 .vote-voters { display: flex; flex-direction: column; gap: 4px; }
 .voter-row { display: flex; justify-content: space-between; font-size: 12px; }
-.voter-name { color: var(--text-primary); }
+.voter-name { color: var(--text-primary); font-family: var(--font-game); }
 .voter-status { font-weight: 600; }
 .voter-status.yes { color: var(--green); }
 .voter-status.no { color: var(--red); }
@@ -505,7 +512,7 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 }
 .past-vote-item {
   display: flex; align-items: center; gap: 8px; padding: 6px 0;
-  border-bottom: 1px solid var(--border-light); font-size: 13px;
+  border-bottom: 1px solid var(--border-light); font-size: 12px;
 }
 .past-icon { font-size: 14px; }
 .past-title { flex: 1; color: var(--text-primary); }
@@ -513,84 +520,86 @@ function getItemPrice(item: any): { original: number; current: number; discount:
 
 /* ===== 商店 Tab 样式 ===== */
 .shop-rep-bar {
-  padding: 8px 10px; background: linear-gradient(135deg, var(--bg-paper), #fef9c3);
-  border: 1px solid #fde68a; border-radius: var(--radius); margin-bottom: 10px;
+  padding: 8px 10px; background: var(--bg-paper);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); border-radius: 2px; margin-bottom: 10px;
 }
-.rep-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.rep-label { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; font-family: var(--font-game); }
 .rep-label span:first-child { font-weight: 600; color: var(--ink); }
-.rep-value { color: #b45309; font-weight: 600; }
-.rep-progress { height: 6px; background: #fef3c7; border-radius: 3px; overflow: hidden; margin-bottom: 2px; }
-.rep-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #d97706); border-radius: 3px; transition: width 0.5s; }
+.rep-value { color: var(--gold-dark); font-weight: 600; }
+.rep-progress { height: 6px; background: var(--border-light); border-radius: 2px; overflow: hidden; margin-bottom: 2px; }
+.rep-fill { height: 100%; background: var(--gold); border-radius: 2px; transition: none; }
 .rep-detail { font-size: 10px; color: var(--text-muted); }
 
 .deals-section { margin-bottom: 8px; }
-.deals-label { font-size: 12px; font-weight: 700; color: #dc2626; margin-bottom: 4px; }
+.deals-label { font-size: 12px; font-weight: 700; color: var(--red); margin-bottom: 4px; font-family: var(--font-game); }
 .deals-list { display: flex; gap: 6px; flex-wrap: wrap; }
 .deal-tag {
-  font-size: 10px; padding: 2px 8px; background: var(--bg-paper); color: #dc2626;
-  border: 1px solid #fecaca; border-radius: 4px; font-weight: 600;
+  font-size: 10px; padding: 2px 8px; background: var(--bg-paper); color: var(--red);
+  border: 1px solid var(--red-light); border-radius: 2px; font-weight: 600;
 }
 
 .shop-categories { display: flex; gap: 4px; margin-bottom: 10px; }
 .cat-btn {
-  font-family: var(--font-body); font-size: 12px; padding: 3px 10px;
-  border: 1px solid var(--border-light); background: transparent;
-  color: var(--text-muted); cursor: pointer; border-radius: 4px; transition: all 0.2s;
+  font-family: var(--font-game); font-size: 12px; padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); background: transparent;
+  color: var(--text-muted); cursor: pointer; border-radius: 2px; transition: none;
 }
-.cat-btn:hover { color: var(--ink); border-color: var(--text-muted); }
-.cat-btn.active { background: var(--ink); color: var(--text-inverse); border-color: var(--ink); }
+.cat-btn:hover { color: var(--gold); border-color: var(--gold); }
+.cat-btn.active { background: var(--gold); color: #1a1917; border-color: var(--gold); }
 
 .deal-badge {
   position: absolute; top: -2px; right: 4px;
-  font-size: 9px; color: #dc2626; font-weight: 700;
-  animation: pulse 2s infinite;
+  font-size: 9px; color: var(--red); font-weight: 700;
 }
 
 .shop-grid { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
 .shop-card {
   display: flex; gap: 10px; padding: 10px;
-  border: 1px solid var(--border-light); border-radius: var(--radius);
-  background: var(--bg-paper); transition: all 0.2s;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); border-radius: 2px;
+  background: var(--bg-paper); transition: none;
 }
-.shop-card:hover { border-color: var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.shop-card:hover { border-color: color-mix(in srgb, var(--gold) 60%, transparent); background: var(--bg-elevated); }
 .shop-card.locked { opacity: 0.4; pointer-events: none; }
 .shop-card-icon { font-size: 28px; min-width: 36px; display: flex; align-items: flex-start; justify-content: center; padding-top: 2px; }
 .shop-card-info { flex: 1; min-width: 0; }
-.shop-card-name { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.shop-card-name { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 2px; font-family: var(--font-game); }
 .shop-card-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 6px; }
 .shop-card-bottom { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .shop-card-price { display: flex; align-items: baseline; gap: 4px; }
 .price-original { font-size: 11px; color: var(--text-muted); text-decoration: line-through; }
-.price-current { font-size: 15px; font-weight: 700; color: var(--gold); }
-.price-current.discounted { color: #dc2626; }
+.price-current { font-size: 13px; font-weight: 700; color: var(--gold); font-family: var(--font-game); }
+.price-current.discounted { color: var(--red); }
 .shop-card-stock { font-size: 11px; color: var(--text-muted); }
 .shop-card-stock.unlimited { color: var(--green); }
 .shop-card-buy { display: flex; align-items: center; gap: 8px; }
-.qty-control { display: flex; align-items: center; gap: 0; border: 1px solid var(--border-light); border-radius: 4px; overflow: hidden; }
+.qty-control { display: flex; align-items: center; gap: 0; border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); border-radius: 2px; overflow: hidden; }
 .qty-btn {
   width: 24px; height: 24px; border: none; background: var(--bg-primary);
   color: var(--text-primary); font-size: 14px; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-game);
 }
-.qty-btn:hover { background: var(--border-light); }
+.qty-btn:hover { background: var(--gold); color: #1a1917; }
 .qty-num {
-  width: 28px; text-align: center; font-size: 13px; font-weight: 600;
-  color: var(--ink); border-left: 1px solid var(--border-light); border-right: 1px solid var(--border-light);
+  width: 28px; text-align: center; font-size: 12px; font-weight: 600;
+  color: var(--ink); border-left: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  font-family: var(--font-game);
 }
 .buy-btn { flex: 1; font-size: 12px !important; white-space: nowrap; }
 
 .my-tools-section { margin-top: 12px; border-top: 1px solid var(--border-light); padding-top: 10px; }
 .tool-item {
   display: flex; align-items: center; gap: 8px; padding: 6px 8px;
-  border: 1px solid var(--border-light); border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); border-radius: 2px;
   margin-bottom: 4px; background: var(--bg-primary);
 }
 .tool-icon { font-size: 18px; }
-.tool-name { flex: 1; font-size: 13px; color: var(--text-primary); }
+.tool-name { flex: 1; font-size: 12px; color: var(--text-primary); font-family: var(--font-game); }
 .btn-use {
-  background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+  background: var(--bg-paper); color: var(--blue); border: 1px solid var(--blue-light);
   padding: 3px 12px !important;
 }
-.btn-use:hover { background: #bae6fd; }
-.tool-hint { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: center; font-style: italic; }
+.btn-use:hover { background: var(--blue-light); }
+.tool-hint { font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: center; }
 </style>

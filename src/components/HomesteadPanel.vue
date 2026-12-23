@@ -145,53 +145,55 @@ function conditionText(id: string): string {
 <style scoped>
 .homestead-panel { display: flex; flex-direction: column; }
 .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-.panel-title { font-size: 16px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+.panel-title { font-family: var(--font-game); font-size: 12px; font-weight: 600; color: var(--gold); display: flex; align-items: center; gap: 6px; }
 .charm-badge {
-  font-size: 12px; color: var(--gold); background: var(--bg-primary);
-  padding: 2px 10px; border-radius: 10px; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--gold); background: var(--bg-primary);
+  padding: 2px 10px; border-radius: 2px; display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  font-family: var(--font-game);
 }
 
 .collect-card {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 12px; margin-bottom: 10px;
-  background: var(--bg-paper); border: 1px solid var(--border-light); border-radius: var(--radius);
+  background: var(--bg-paper); border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); border-radius: 2px;
 }
-.collect-card.ready { border-color: var(--gold); background: linear-gradient(135deg, var(--bg-elevated), rgba(200, 164, 92, 0.12)); }
+.collect-card.ready { border-color: var(--gold); background: var(--bg-elevated); }
 .collect-info { flex: 1; min-width: 0; }
-.collect-title { font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 4px; }
-.collect-ready { font-size: 10px; color: var(--red); border: 1px solid var(--red); border-radius: 3px; padding: 0 4px; margin-left: 4px; }
+.collect-title { font-size: 12px; font-weight: 600; color: var(--ink); display: flex; align-items: center; gap: 4px; font-family: var(--font-game); }
+.collect-ready { font-size: 10px; color: var(--red); border: 1px solid var(--red); border-radius: 2px; padding: 0 4px; margin-left: 4px; }
 .collect-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
 .tabs { display: flex; gap: 4px; margin-bottom: 10px; border-bottom: 1px solid var(--border-light); padding-bottom: 6px; }
 .tab-btn {
-  font-family: var(--font-body); font-size: 12px; padding: 4px 12px; border: none;
-  background: transparent; color: var(--text-muted); cursor: pointer; border-radius: 4px;
+  font-family: var(--font-game); font-size: 12px; padding: 4px 12px; border: 1px solid transparent;
+  background: transparent; color: var(--text-muted); cursor: pointer; border-radius: 2px;
 }
-.tab-btn:hover { color: var(--ink); background: var(--bg-primary); }
-.tab-btn.active { background: var(--ink); color: var(--text-inverse); }
+.tab-btn:hover { color: var(--gold); }
+.tab-btn.active { background: var(--gold); color: #1a1917; border-color: var(--gold); }
 
 .build-list { display: flex; flex-direction: column; gap: 8px; }
 .build-card {
   display: flex; align-items: flex-start; gap: 10px; padding: 10px;
-  background: var(--bg-paper); border: 1px solid var(--border-light); border-radius: var(--radius);
-  transition: border-color 0.15s, transform 0.15s;
+  background: var(--bg-paper); border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent); border-radius: 2px;
+  transition: none;
 }
-.build-card:hover { border-color: var(--gold); transform: translateX(2px); }
-.build-card.owned { border-color: var(--gold); background: linear-gradient(135deg, var(--bg-elevated), rgba(200, 164, 92, 0.08)); }
+.build-card:hover { border-color: color-mix(in srgb, var(--gold) 60%, transparent); background: var(--bg-elevated); }
+.build-card.owned { border-color: var(--gold); background: var(--bg-elevated); }
 .build-card.locked { opacity: 0.62; }
 .build-icon { font-size: 22px; width: 30px; text-align: center; flex-shrink: 0; color: var(--ink); }
 .build-body { flex: 1; min-width: 0; }
 .build-head { display: flex; align-items: center; gap: 6px; }
-.build-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
-.build-cat { font-size: 10px; padding: 0 5px; border-radius: 3px; border: 1px solid var(--border-light); color: var(--text-muted); }
+.build-name { font-size: 12px; font-weight: 600; color: var(--text-primary); font-family: var(--font-game); }
+.build-cat { font-size: 10px; padding: 0 5px; border-radius: 2px; border: 1px solid var(--border-light); color: var(--text-muted); }
 .build-cat.cat-产出 { color: var(--gold); border-color: var(--gold); }
-.build-cat.cat-实用 { color: #5a9e6f; border-color: #5a9e6f; }
+.build-cat.cat-实用 { color: var(--green); border-color: var(--green); }
 .build-desc { font-size: 11px; color: var(--text-secondary); margin-top: 3px; line-height: 1.5; }
 .build-effect { font-size: 11px; color: var(--gold); margin-top: 3px; display: flex; align-items: center; gap: 3px; }
 .build-foot { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 11px; }
-.build-cost { color: var(--gold); font-weight: 600; }
+.build-cost { color: var(--gold); font-weight: 600; font-family: var(--font-game); }
 .build-req { color: var(--text-muted); display: inline-flex; align-items: center; gap: 2px; }
-.build-gain { color: #5a9e6f; }
+.build-gain { color: var(--green); }
 .build-owned { font-size: 11px; color: var(--gold); margin-top: 4px; display: inline-flex; align-items: center; gap: 3px; }
 .build-btn { flex-shrink: 0; align-self: center; }
 .homestead-note { margin-top: 10px; font-size: 11px; color: var(--text-muted); display: flex; align-items: flex-start; gap: 4px; line-height: 1.6; }

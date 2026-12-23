@@ -195,10 +195,11 @@ function upgradeCost(): number {
   align-items: center;
   justify-content: space-between;
   font-weight: 600;
-  color: var(--ink);
-  font-size: 13px;
+  color: var(--gold);
+  font-family: var(--font-game);
+  font-size: 12px;
   padding: 4px 0;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
   margin-bottom: 4px;
 }
 
@@ -212,22 +213,23 @@ function upgradeCost(): number {
 .slot-card {
   flex: 1;
   min-width: 90px;
-  border-radius: 8px;
+  border-radius: 2px;
   padding: 10px;
-  border: 2px dashed var(--border-light);
-  background: var(--paper);
+  border: 1px dashed color-mix(in srgb, var(--gold) 30%, transparent);
+  background: var(--bg-paper);
   text-align: center;
-  transition: all 0.25s;
+  transition: none;
 }
 
 .slot-processing {
-  border-color: var(--gold-light);
-  background: linear-gradient(135deg, var(--bg-elevated), #faf3d8);
+  border-color: var(--gold);
+  border-style: solid;
+  background: var(--bg-elevated);
 }
 
 .slot-done {
-  border-color: #6abf6a;
-  background: linear-gradient(135deg, #f0faf0, #e6f5e6);
+  border-color: var(--green);
+  background: var(--bg-elevated);
   border-style: solid;
 }
 
@@ -237,7 +239,8 @@ function upgradeCost(): number {
   align-items: center;
   gap: 4px;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: 11px;
+  font-family: var(--font-game);
 }
 
 .slot-icon { font-size: 22px; }
@@ -250,39 +253,43 @@ function upgradeCost(): number {
 }
 
 .slot-recipe-name {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--ink);
   font-weight: 500;
+  font-family: var(--font-game);
 }
 
 .progress-bar-wrap {
   width: 100%;
-  height: 6px;
+  height: 5px;
   background: var(--border-light);
-  border-radius: 3px;
+  border-radius: 2px;
   overflow: hidden;
 }
 
 .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(to right, #c8a45c, #d4b86a);
-  border-radius: 3px;
-  transition: width 0.3s;
+  background: var(--gold);
+  border-radius: 2px;
+  transition: none;
 }
 
 .progress-text {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--ink-muted);
+  font-family: var(--font-game);
 }
 
 .claim-btn {
-  background: linear-gradient(to bottom, #6abf6a, #4a9f4a);
-  color: #fff;
-  border: none;
+  background: var(--green);
+  color: var(--text-inverse);
+  border: 1px solid var(--green);
   padding: 3px 14px;
 }
 .claim-btn:hover {
-  background: linear-gradient(to bottom, #7ad07a, #5ab05a);
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1a1917;
 }
 
 /* 配方 */
@@ -293,17 +300,16 @@ function upgradeCost(): number {
 }
 
 .recipe-card {
-  border: 1px solid var(--border-light);
-  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   padding: 10px;
   cursor: pointer;
-  background: var(--paper);
-  transition: all 0.2s;
+  background: var(--bg-paper);
+  transition: none;
 }
 .recipe-card:hover:not(.recipe-disabled) {
-  border-color: var(--gold-light);
-  background: linear-gradient(135deg, var(--bg-elevated), #fff);
-  box-shadow: 0 2px 6px rgba(200, 164, 92, 0.15);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: var(--bg-elevated);
 }
 .recipe-disabled {
   opacity: 0.5;
@@ -321,9 +327,10 @@ function upgradeCost(): number {
 .recipe-info { flex: 1; min-width: 0; }
 
 .recipe-name {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
+  font-family: var(--font-game);
 }
 
 .recipe-desc {
@@ -348,15 +355,16 @@ function upgradeCost(): number {
 }
 
 .meta-item {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--ink-muted);
   background: var(--bg-light);
   padding: 1px 6px;
-  border-radius: 3px;
+  border-radius: 2px;
+  font-family: var(--font-game);
 }
 
 .meta-warn {
-  color: #c34043;
+  color: var(--red);
   background: var(--bg-paper);
 }
 
@@ -379,14 +387,14 @@ function upgradeCost(): number {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  font-family: var(--font-body);
+  font-family: var(--font-game);
   font-size: 12px;
   color: var(--ink-muted);
-  background: var(--paper);
-  border: 1px dashed var(--border-light);
-  border-radius: 6px;
+  background: var(--bg-paper);
+  border: 1px dashed color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: none;
 }
 .locked-toggle:hover {
   border-color: var(--gold-light);
@@ -408,10 +416,10 @@ function upgradeCost(): number {
   align-items: center;
   gap: 8px;
   padding: 5px 8px;
-  font-size: 12px;
+  font-size: 11px;
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
 }
 .locked-icon {
   flex-shrink: 0;
@@ -434,7 +442,8 @@ function upgradeCost(): number {
   text-align: center;
   padding: 20px 8px;
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: 11px;
+  font-family: var(--font-game);
 }
 .no-recipes .hint {
   margin-top: 4px;
@@ -444,18 +453,20 @@ function upgradeCost(): number {
 
 /* tiny buttons */
 .btn-tiny {
+  font-family: var(--font-game);
   font-size: 11px;
-  padding: 2px 10px;
-  border-radius: 4px;
+  padding: 3px 10px;
+  border-radius: 2px;
   cursor: pointer;
-  border: 1px solid var(--border-light);
-  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  background: var(--bg-paper);
   color: var(--ink);
-  transition: all 0.2s;
+  transition: none;
 }
 .btn-tiny:hover {
   border-color: var(--gold);
-  background: var(--gold-bg);
+  background: var(--gold);
+  color: #1a1917;
 }
 
 .upgrade-btn {

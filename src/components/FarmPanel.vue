@@ -406,9 +406,11 @@ function batchPlant() {
 }
 
 .panel-title {
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--gold);
+  font-family: var(--font-game);
+  display: flex; align-items: center; gap: 6px;
 }
 
 .land-count {
@@ -417,36 +419,38 @@ function batchPlant() {
 }
 
 .btn-tiny {
-  font-family: var(--font-body);
+  font-family: var(--font-game);
   font-size: 11px;
-  padding: 2px 8px;
+  padding: 3px 8px;
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: none;
 }
 .btn-tiny:hover {
+  background: var(--gold);
   border-color: var(--gold);
-  color: var(--gold);
+  color: #1a1917;
 }
 .btn-tool {
-  font-size: 14px; padding: 2px 6px;
-  background: #e0f2fe; border-color: #bae6fd; color: #0369a1;
+  font-size: 12px; padding: 2px 6px;
+  background: var(--bg-paper); border-color: var(--blue-light); color: var(--blue);
 }
-.btn-tool:hover { background: #bae6fd; border-color: #7dd3fc; color: #0284c7; }
+.btn-tool:hover { background: var(--blue-light); border-color: var(--blue-light); color: #1a1917; }
 
 /* 工具菜单 */
 .tool-menu {
   margin-top: 4px; padding: 6px;
-  background: var(--bg-primary); border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  background: var(--bg-primary); border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  border-radius: 2px;
 }
 .tool-menu-item {
   display: flex; justify-content: space-between; align-items: center;
   padding: 4px 8px; font-size: 12px; cursor: pointer;
-  border-radius: 3px; transition: background 0.15s;
+  border-radius: 2px; transition: none;
+  font-family: var(--font-game);
 }
 .tool-menu-item:hover { background: var(--bg-paper); color: var(--gold); }
 .tool-use-label { font-size: 10px; color: var(--text-muted); }
@@ -455,9 +459,9 @@ function batchPlant() {
 .expand-card {
   padding: 10px;
   margin-bottom: 8px;
-  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-elevated));
-  border: 1px solid var(--gold-light);
-  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   display: flex;
   align-items: center;
   gap: 8px;

@@ -178,8 +178,8 @@ const timeBarClass = computed(() => {
 .bar-danger { background: var(--red); }
 
 .icon-btn { padding: 4px 8px; font-size: 13px; }
-.btn-save { background: var(--green); color: #fff; border-color: var(--green); }
-.btn-save:hover { background: var(--ink-light); border-color: var(--ink-light); color: #fff; }
+.btn-save { background: var(--green); color: var(--text-inverse); border-color: var(--green); }
+.btn-save:hover { background: var(--ink-light); border-color: var(--ink-light); color: var(--text-inverse); }
 .btn-rest { background: var(--ink); color: var(--text-inverse); border-color: var(--ink); }
 .btn-rest:hover { background: var(--ink-light); border-color: var(--ink-light); color: var(--text-inverse); }
 

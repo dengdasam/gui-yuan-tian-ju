@@ -93,14 +93,15 @@ const timeTip = computed(() => ({
 .calendar-hero {
   text-align: center;
   padding: 14px 0 16px;
-  border-bottom: 1px dashed var(--border-color);
+  border-bottom: 1px dashed color-mix(in srgb, var(--gold) 30%, transparent);
   margin-bottom: 14px;
 }
-.calendar-year { font-size: 12px; color: var(--text-muted); letter-spacing: 2px; }
+.calendar-year { font-size: 11px; color: var(--text-muted); letter-spacing: 2px; font-family: var(--font-game); }
 .calendar-date {
-  font-size: 20px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--gold);
+  font-family: var(--font-game);
   margin: 6px 0;
 }
 .calendar-sub { font-size: 12px; color: var(--text-secondary); }
@@ -113,8 +114,8 @@ const timeTip = computed(() => ({
 }
 .season-block {
   padding: 8px 10px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   background: var(--bg-primary);
   opacity: 0.7;
 }
@@ -123,17 +124,18 @@ const timeTip = computed(() => ({
   border-color: var(--gold);
   background: var(--bg-elevated);
 }
-.season-block-title { font-size: 13px; color: var(--ink); margin-bottom: 5px; }
+.season-block-title { font-size: 12px; color: var(--ink); margin-bottom: 5px; font-family: var(--font-game); }
 .season-months { display: flex; gap: 4px; }
 .season-months span {
   font-size: 11px;
   padding: 2px 7px;
-  border-radius: 3px;
+  border-radius: 2px;
   color: var(--text-muted);
+  font-family: var(--font-game);
 }
 .season-months span.current {
-  background: var(--ink);
-  color: var(--text-inverse);
+  background: var(--gold);
+  color: #1a1917;
   font-weight: 600;
 }
 .calendar-tips {

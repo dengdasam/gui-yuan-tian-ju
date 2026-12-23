@@ -172,27 +172,26 @@ function getCategoryColor(cat: string) {
 }
 
 .panel-title {
-  font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 0;
+  font-family: var(--font-game); font-size: 12px; font-weight: 600; color: var(--gold); margin-bottom: 0;
   display: flex; align-items: center; gap: 8px;
 }
 
 .notif-badge {
-  font-size: 10px; font-weight: 700;
-  background: #ef4444; color: white;
-  border-radius: 10px; padding: 1px 6px; min-width: 18px; text-align: center;
+  font-size: 10px; font-weight: 700; font-family: var(--font-game);
+  background: var(--red); color: var(--text-inverse);
+  border-radius: 2px; padding: 1px 6px; min-width: 18px; text-align: center;
 }
 
 /* 通知 */
 .notif-area { display: flex; flex-direction: column; gap: 4px; }
 .notif-item {
   display: flex; align-items: flex-start; gap: 6px;
-  padding: 6px 8px; border-radius: var(--radius);
+  padding: 6px 8px; border-radius: 2px;
   font-size: 11px; line-height: 1.5;
-  animation: fadeIn 0.3s ease;
 }
-.notif-item.quest_started { background: var(--bg-paper); border: 1px solid #fde68a; }
-.notif-item.quest_completed { background: #f0fdf4; border: 1px solid #bbf7d0; }
-.notif-item.quest_progress { background: #eff6ff; border: 1px solid #bfdbfe; }
+.notif-item.quest_started { background: var(--bg-paper); border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent); }
+.notif-item.quest_completed { background: var(--bg-paper); border: 1px solid var(--green-light); }
+.notif-item.quest_progress { background: var(--bg-paper); border: 1px solid var(--blue-light); }
 .notif-icon { font-size: 14px; flex-shrink: 0; }
 .notif-text { flex: 1; color: var(--text-primary); }
 .notif-text small { color: var(--text-muted); }
@@ -205,51 +204,51 @@ function getCategoryColor(cat: string) {
 /* 每日任务 */
 .daily-section { display: flex; flex-direction: column; gap: 6px; }
 .daily-card {
-  padding: 8px; border: 1px solid var(--border-light);
-  border-radius: var(--radius); background: var(--bg-primary);
-  transition: opacity 0.3s;
+  padding: 8px; border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px; background: var(--bg-paper);
+  transition: none;
 }
 .daily-card.claimed { opacity: 0.5; }
-.daily-card.completed { border-color: var(--green); background: #f0fdf4; }
+.daily-card.completed { border-color: var(--green); background: var(--bg-elevated); }
 .daily-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
-.daily-title { font-size: 13px; font-weight: 600; color: var(--ink); }
-.daily-reward { font-size: 12px; color: var(--gold); font-weight: 600; }
+.daily-title { font-size: 12px; font-weight: 600; color: var(--ink); font-family: var(--font-game); }
+.daily-reward { font-size: 11px; color: var(--gold); font-weight: 600; font-family: var(--font-game); }
 .daily-desc { font-size: 11px; color: var(--text-secondary); margin-bottom: 2px; }
-.daily-flavor { font-size: 10px; color: var(--text-muted); font-style: italic; margin-bottom: 4px; }
+.daily-flavor { font-size: 10px; color: var(--text-muted); margin-bottom: 4px; }
 .daily-progress-bar { height: 4px; background: var(--border-light); border-radius: 2px; overflow: hidden; margin-bottom: 4px; }
-.daily-progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: width 0.5s; }
+.daily-progress-fill { height: 100%; background: var(--green); border-radius: 2px; transition: none; }
 .daily-footer { display: flex; justify-content: space-between; align-items: center; }
 .daily-progress-text { font-size: 10px; color: var(--text-muted); }
-.claim-btn { padding: 2px 12px !important; font-size: 11px !important; }
+.claim-btn { padding: 3px 12px !important; font-size: 11px !important; }
 
 /* 活跃任务 */
 .active-section { display: flex; flex-direction: column; gap: 8px; }
 .section-header, .section-label {
-  font-size: 13px; font-weight: 700; color: var(--ink);
+  font-size: 12px; font-weight: 700; color: var(--gold); font-family: var(--font-game);
 }
 .section-header { display: flex; justify-content: space-between; align-items: center; }
 .section-count { font-size: 11px; color: var(--text-muted); font-weight: 400; }
 
 .empty-state {
-  font-size: 12px; color: var(--text-muted); font-style: italic;
+  font-size: 12px; color: var(--text-muted);
   text-align: center; padding: 16px 0;
 }
 
 .quest-card {
-  padding: 10px; border: 1px solid var(--border-light);
-  border-left: 3px solid var(--gold);
-  border-radius: var(--radius); background: var(--bg-paper);
+  padding: 10px; border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  border-left: 2px solid var(--gold);
+  border-radius: 2px; background: var(--bg-paper);
 }
 .quest-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .quest-category { font-size: 11px; font-weight: 600; }
 .quest-stage-badge {
   font-size: 10px; padding: 1px 6px; background: var(--border-light);
-  border-radius: 4px; color: var(--text-muted);
+  border-radius: 2px; color: var(--text-muted); font-family: var(--font-game);
 }
-.quest-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.quest-title { font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 2px; font-family: var(--font-game); }
 .quest-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; margin-bottom: 6px; }
 .quest-progress-bar { height: 4px; background: var(--border-light); border-radius: 2px; overflow: hidden; margin-bottom: 2px; }
-.quest-progress-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+.quest-progress-fill { height: 100%; border-radius: 2px; transition: none; }
 .quest-progress-text { font-size: 10px; color: var(--text-muted); margin-bottom: 6px; }
 
 /* 阶段列表 */
@@ -268,7 +267,7 @@ function getCategoryColor(cat: string) {
   background: var(--border-light); flex-shrink: 0;
 }
 .stage-dot.done { background: var(--green); }
-.stage-dot.current { background: var(--gold); box-shadow: 0 0 4px var(--gold); }
+.stage-dot.current { background: var(--gold); }
 .stage-check { font-size: 10px; margin-left: auto; }
 .stage-name { flex: 1; }
 
@@ -277,16 +276,16 @@ function getCategoryColor(cat: string) {
 /* 已完成 */
 .completed-section { border-top: 1px solid var(--border-light); padding-top: 8px; }
 .toggle-completed-btn {
-  width: 100%; padding: 6px; background: none; border: 1px dashed var(--border-light);
-  border-radius: var(--radius); font-size: 12px; color: var(--text-muted);
-  cursor: pointer; font-family: var(--font-body);
+  width: 100%; padding: 6px; background: none; border: 1px dashed color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px; font-size: 12px; color: var(--text-muted);
+  cursor: pointer; font-family: var(--font-game);
 }
 .toggle-completed-btn:hover { border-color: var(--text-muted); color: var(--text-primary); }
 .completed-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
 .completed-card {
   display: flex; align-items: center; gap: 8px; padding: 6px 8px;
-  background: #f0fdf4; border: 1px solid #bbf7d0;
-  border-radius: var(--radius); font-size: 12px;
+  background: var(--bg-paper); border: 1px solid var(--green-light);
+  border-radius: 2px; font-size: 11px;
 }
 .completed-title { flex: 1; color: var(--text-primary); }
 .completed-check { color: var(--green); font-size: 11px; }

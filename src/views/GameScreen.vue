@@ -351,7 +351,7 @@ function doRest() {
   padding: 0 3px;
   border-radius: 2px;
   background: var(--red);
-  color: #fff;
+  color: var(--text-inverse);
   font-size: 10px;
   line-height: 14px;
   vertical-align: 1px;

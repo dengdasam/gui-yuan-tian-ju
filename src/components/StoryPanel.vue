@@ -143,17 +143,18 @@ function handleContinue() {
   padding: 12px 40px;
   color: var(--text-muted);
   font-style: italic;
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: 1px;
-  border-top: 1px dashed var(--border-light);
-  border-bottom: 1px dashed var(--border-light);
+  border-top: 1px dashed color-mix(in srgb, var(--gold) 25%, transparent);
+  border-bottom: 1px dashed color-mix(in srgb, var(--gold) 25%, transparent);
   margin: 16px 0;
 }
 
 .dialogue-line.is-player .dialogue-text {
-  background: linear-gradient(135deg, #e8f0e3, #dce8d4);
+  background: var(--bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
   padding: 10px 14px;
-  border-radius: var(--radius);
+  border-radius: 2px;
   display: inline-block;
   color: var(--ink);
 }
@@ -164,11 +165,12 @@ function handleContinue() {
 
 .speaker-tag {
   display: inline-block;
-  background: var(--ink);
-  color: var(--text-inverse);
-  font-size: 12px;
+  background: var(--gold);
+  color: #1a1917;
+  font-family: var(--font-game);
+  font-size: 11px;
   padding: 2px 10px;
-  border-radius: 4px;
+  border-radius: 2px;
   margin-right: 8px;
   font-weight: 600;
 }

@@ -248,8 +248,7 @@ onMounted(() => {
 .mini-game-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 16, 8, 0.7);
-  backdrop-filter: blur(4px);
+  background: var(--overlay);
   z-index: 2000;
   display: flex;
   align-items: center;
@@ -257,15 +256,12 @@ onMounted(() => {
 }
 
 .mini-game-panel {
-  background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-primary) 50%, var(--border-color) 100%);
-  border: 3px solid var(--gold-light);
-  border-radius: 16px;
-  padding: 24px;
+  background: var(--bg-panel);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
+  padding: 18px;
   max-width: 620px;
   width: 95vw;
-  box-shadow:
-    0 8px 40px rgba(0,0,0,0.3),
-    inset 0 1px 0 rgba(255,255,255,0.4);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -277,7 +273,7 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-light);
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
 }
 
 .opponent-info {
@@ -287,7 +283,7 @@ onMounted(() => {
 }
 
 .opponent-avatar {
-  font-size: 32px;
+  font-size: 24px;
 }
 
 .opponent-detail {
@@ -297,13 +293,15 @@ onMounted(() => {
 
 .opponent-name {
   font-weight: 700;
-  font-size: 16px;
-  color: var(--ink);
+  font-size: 12px;
+  color: var(--gold);
+  font-family: var(--font-game);
 }
 
 .opponent-title {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
+  font-family: var(--font-game);
 }
 
 .score-area {
@@ -311,9 +309,9 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   background: var(--bg-paper);
-  padding: 6px 16px;
-  border-radius: 8px;
-  border: 1px solid var(--border-light);
+  padding: 6px 14px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
 }
 
 .score-block {
@@ -325,11 +323,13 @@ onMounted(() => {
 .score-label {
   font-size: 10px;
   color: var(--text-muted);
+  font-family: var(--font-game);
 }
 
 .score-value {
-  font-size: 22px;
+  font-size: 14px;
   font-weight: 700;
+  font-family: var(--font-game);
 }
 
 .player-score .score-value {
@@ -341,9 +341,10 @@ onMounted(() => {
 }
 
 .score-vs {
-  font-size: 20px;
+  font-size: 14px;
   color: var(--text-muted);
   margin: 0 2px;
+  font-family: var(--font-game);
 }
 
 /* 回合提示 */
@@ -353,13 +354,13 @@ onMounted(() => {
 }
 
 .turn-text {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
+  font-family: var(--font-game);
 }
 
 .your-turn {
-  color: var(--ink);
-  animation: pulse 1.5s ease-in-out infinite;
+  color: var(--gold);
 }
 
 .ai-thinking {
@@ -368,11 +369,6 @@ onMounted(() => {
 
 .game-over-text {
   color: var(--red);
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
 }
 
 /* 棋盘 */
@@ -385,18 +381,15 @@ onMounted(() => {
 .board-container {
   position: relative;
   width: 100%;
-  max-width: 500px;
+  max-width: 460px;
   aspect-ratio: 1;
   background:
     linear-gradient(to right, rgba(0,0,0,0.06) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(0,0,0,0.06) 1px, transparent 1px);
   background-size: calc(100% / 15) calc(100% / 15);
   background-color: #dcb468;
-  border: 3px solid #8B6914;
-  border-radius: 4px;
-  box-shadow:
-    inset 0 2px 8px rgba(0,0,0,0.1),
-    0 4px 16px rgba(0,0,0,0.2);
+  border: 2px solid #8B6914;
+  border-radius: 2px;
 }
 
 /* 星位 */
@@ -443,10 +436,7 @@ onMounted(() => {
   width: 88%;
   height: 88%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #4a4a4a 0%, #1a1a1a 60%, #0a0a0a 100%);
-  box-shadow:
-    2px 2px 4px rgba(0,0,0,0.4),
-    inset 0 1px 2px rgba(255,255,255,0.1);
+  background: #171717;
   pointer-events: none;
   position: absolute;
 }
@@ -455,10 +445,7 @@ onMounted(() => {
   width: 88%;
   height: 88%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffffff 0%, var(--bg-primary) 50%, #d4cfc0 100%);
-  box-shadow:
-    2px 2px 4px rgba(0,0,0,0.2),
-    inset 0 1px 2px rgba(255,255,255,0.8);
+  background: #f7f4ec;
   border: 1px solid #c0b898;
   pointer-events: none;
   position: absolute;
@@ -485,47 +472,48 @@ onMounted(() => {
   gap: 10px;
   flex-wrap: wrap;
   padding-top: 8px;
-  border-top: 1px solid var(--border-light);
+  border-top: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
 }
 
 .game-btn {
-  padding: 8px 18px;
-  font-family: var(--font-body);
-  font-size: 13px;
-  background: linear-gradient(to bottom, #fff, var(--bg-elevated));
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  padding: 8px 16px;
+  font-family: var(--font-game);
+  font-size: 12px;
+  background: var(--bg-panel);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
   color: var(--ink);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: none;
 }
 
 .game-btn:hover:not(:disabled) {
-  background: linear-gradient(to bottom, #fff, var(--border-light));
-  border-color: var(--gold-light);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #1a1917;
 }
 
 .game-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
 .game-btn.primary {
-  background: linear-gradient(to bottom, var(--ink), #3a3220);
-  color: var(--bg-elevated);
-  border-color: var(--ink);
+  background: var(--gold);
+  color: #1a1917;
+  border-color: var(--gold);
 }
 
 .game-btn.primary:hover:not(:disabled) {
-  background: linear-gradient(to bottom, #4a4030, var(--ink));
+  background: var(--gold-dark);
+  border-color: var(--gold-dark);
+  color: var(--text-inverse);
 }
 
 .game-btn.danger:hover:not(:disabled) {
-  background: linear-gradient(to bottom, var(--bg-paper), #fdd);
+  background: var(--red);
   border-color: var(--red);
-  color: var(--red);
+  color: var(--text-inverse);
 }
 
 /* 结果弹窗 */
@@ -540,40 +528,33 @@ onMounted(() => {
 }
 
 .result-dialog {
-  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-primary));
-  border: 2px solid var(--gold-light);
-  border-radius: 16px;
-  padding: 32px 40px;
+  background: var(--bg-panel);
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  border-radius: 2px;
+  padding: 24px 32px;
   text-align: center;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.3);
   max-width: 360px;
-  animation: scaleIn 0.3s ease;
 }
 
 .result-dialog.win {
-  border-color: #c8a45c;
-  background: linear-gradient(135deg, var(--bg-paper), #fef3c7);
+  border-color: var(--gold);
 }
 
 .result-dialog.lose {
-  background: linear-gradient(135deg, var(--bg-elevated), var(--bg-elevated));
-}
-
-@keyframes scaleIn {
-  from { transform: scale(0.8); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
+  border-color: var(--border-color);
 }
 
 .result-emoji {
-  font-size: 48px;
+  font-size: 32px;
   margin-bottom: 12px;
 }
 
 .result-text {
-  font-size: 16px;
+  font-size: 13px;
   color: var(--ink);
   line-height: 1.6;
   margin-bottom: 20px;
+  font-family: var(--font-game);
 }
 
 .result-buttons {

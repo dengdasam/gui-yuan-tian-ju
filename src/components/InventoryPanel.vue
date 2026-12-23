@@ -181,17 +181,21 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
 }
 
 .panel-title {
-  font-size: 16px;
+  font-family: var(--font-game);
+  font-size: 12px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--gold);
+  display: flex; align-items: center; gap: 6px;
 }
 
 .item-count {
-  font-size: 12px;
+  font-size: 11px;
+  font-family: var(--font-game);
   color: var(--text-muted);
   background: var(--bg-primary);
   padding: 2px 10px;
-  border-radius: 10px;
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
 }
 
 .tabs {
@@ -204,19 +208,19 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
 }
 
 .tab-btn {
-  font-family: var(--font-body);
+  font-family: var(--font-game);
   font-size: 12px;
   padding: 4px 10px;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  border-radius: 4px;
-  transition: all 0.2s;
+  border-radius: 2px;
+  transition: none;
   white-space: nowrap;
 }
-.tab-btn:hover { color: var(--ink); background: var(--bg-primary); }
-.tab-btn.active { background: var(--ink); color: var(--text-inverse); }
+.tab-btn:hover { color: var(--gold); }
+.tab-btn.active { background: var(--gold); color: #1a1917; border-color: var(--gold); }
 
 .item-list {
   flex: 1;
@@ -231,8 +235,7 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
   padding: 30px 20px;
   text-align: center;
   color: var(--text-muted);
-  font-style: italic;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .item-card {
@@ -241,20 +244,20 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
   gap: 10px;
   padding: 10px 12px;
   background: var(--bg-paper);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+  border-radius: 2px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: none;
 }
 
 .item-card:hover {
-  border-color: var(--gold);
-  transform: translateX(2px);
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  background: var(--bg-elevated);
 }
 
 .item-card.selected {
   border-color: var(--gold);
-  background: linear-gradient(135deg, var(--bg-elevated), #fef3c7);
+  background: var(--bg-elevated);
 }
 
 .item-icon {
@@ -270,9 +273,10 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
 }
 
 .item-name {
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-primary);
+  font-family: var(--font-game);
 }
 
 .item-desc {
@@ -292,16 +296,18 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
 }
 
 .item-qty {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--gold);
+  font-family: var(--font-game);
 }
 
 .item-type-tag {
   font-size: 10px;
   padding: 1px 6px;
   border: 1px solid;
-  border-radius: 3px;
+  border-radius: 2px;
+  font-family: var(--font-game);
 }
 
 .item-sell-hint {
@@ -314,11 +320,13 @@ const tabItems: { key: typeof activeTab.value; label: string; icon: string }[] =
   margin-top: 10px;
   padding: 8px 12px;
   background: var(--bg-primary);
-  border-radius: var(--radius);
+  border-radius: 2px;
+  border: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 13px;
+  font-size: 12px;
+  font-family: var(--font-game);
 }
 
 .selected-label {
